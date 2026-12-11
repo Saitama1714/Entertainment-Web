@@ -34,6 +34,8 @@ import { initFilmYear } from "../ui/film-year.js";
 import { initDuel } from "../ui/duel.js";
 import { initUpgrade } from "../ui/upgrade.js";
 import { initQuizPanel } from "../ui/quiz.js";
+import { initCoverPuzzle } from "../ui/cover-puzzle.js";
+import { initAlbum } from "../ui/album.js";
 import { runCastFetch, readCastFetch, enableCastFetch, castFetchActive } from "../cast-fetch.js";
 import { readCastData, castStatus, creditsOf, personKey } from "../logic/cast-logic.js";
 import { readEntertainmentView, tabFromUrl, swipeStep, SWIPE_TABS } from "../logic/view-logic.js";
@@ -93,6 +95,8 @@ const syncUniverse = (query, filtered) => universe?.update({ all: state.movies, 
 let filmYear = null;
 let upgrade = null;
 let quiz = null;
+let puzzle = null;
+let album = null;
 const syncFilmYear = () => { filmYear?.update(state.movies, state.castData); upgrade?.update(state.movies); };
 
 // Du gegen IMDb: dieselbe gesuchte und gefilterte Liste wie das Raster
@@ -243,6 +247,7 @@ function startImdbImport() {
       renderMovies();
       renderStats(state);
       syncFilmYear();
+      album?.refresh();
       renderImportReminder(state);
       statusPrefix = "";
       setStatus(summary);
@@ -403,7 +408,7 @@ function initTabs(initial) {
     const bar = target.parentElement;
     if (bar.scrollWidth > bar.clientWidth) bar.scrollLeft = Math.max(0, target.offsetLeft - (bar.clientWidth - target.offsetWidth) / 2);
     const controls = $("#entertainment-controls");
-    controls.hidden = tabName === "stats" || tabName === "year" || tabName === "upgrade" || tabName === "quiz";
+    controls.hidden = tabName === "stats" || tabName === "year" || tabName === "upgrade" || tabName === "quiz" || tabName === "puzzle" || tabName === "album";
     controls.dataset.view = tabName;
     if (tabName === "timeline") {
       if (timelineStale) { timeline.update(timelineList); timelineStale = false; }
@@ -414,6 +419,8 @@ function initTabs(initial) {
     if (tabName === "duel") duel.show();
     if (tabName === "upgrade") upgrade?.show();
     if (tabName === "quiz") quiz?.show();
+    if (tabName === "puzzle") puzzle?.show();
+    if (tabName === "album") album?.show();
     rememberView({ tab: tabName });
     window.dispatchEvent(new CustomEvent("dashboard:tab", { detail: { tab: tabName } })); // Foyer: Saalschild (js/ui/foyer.js)
   };
@@ -526,6 +533,7 @@ function applyLinkFilter() {
   const params = new URLSearchParams(location.search);
   if (params.has("view")) { // ?view=… (Spule im Foyer) - Reiter ist schon gewählt
     params.delete("view");
+    params.delete("karte"); // Kinokarten-Album: Karte aus dem Kino-Jahrestag (js/ui/album.js)
     history.replaceState(null, "", location.pathname + (params.toString() ? `?${params}` : ""));
   }
   const genre = params.get("genre");
@@ -726,7 +734,7 @@ async function init() {
   } else {
     state = await loadState();
     initAppShell(state, {
-      onImported: () => { state.movies = normalizeMovies(state.movies); renderMovies(); renderStats(state); syncFilmYear(); renderImportReminder(state); scheduleCoverStore(); },
+      onImported: () => { state.movies = normalizeMovies(state.movies); renderMovies(); renderStats(state); syncFilmYear(); album?.refresh(); renderImportReminder(state); scheduleCoverStore(); },
       tools: kinothekTools(),
     });
   }
@@ -797,6 +805,8 @@ async function init() {
     upgrade.update(state.movies);
   }
   if (!SITE && $("#quiz-panel")) quiz = initQuizPanel($("#quiz-panel"), () => state); // nur Dashboard
+  if (!SITE && $("#puzzle-panel")) puzzle = initCoverPuzzle($("#puzzle-panel"), () => state); // nur Dashboard
+  if (!SITE && $("#album-panel")) album = initAlbum($("#album-panel"), () => state); // nur Dashboard
   bindEvents();
   // Werkzeuge aus den Einstellungen einer anderen Seite (?tool=…, ?import=1) landen im Reiter
   // „Titel“ - nicht im zuletzt gemerkten (sonst z. B. Filmjahr nach „Fehlende Cover laden“)

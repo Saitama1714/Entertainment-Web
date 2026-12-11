@@ -1,0 +1,116 @@
+/* =========================================================================
+   Cover-Puzzle (js/ui/cover-puzzle.js) - eigener Saal unter Entertainment.
+   Bühne, Vorhang, Scheinwerfer, Konfetti und Leiste kommen aus css/quiz.css
+   (.quiz-night, .qq-*); hier nur das eigene Layout: links das Cover im
+   Messingrahmen, rechts der Programmzettel mit Punkte-Birnen und Tipp.
+   ========================================================================= */
+
+.quiz-night .qq-stage.cp-stage { grid-template-areas: "head" "main" "rail"; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); }
+.quiz-night .cp-stage .qq-head { grid-area: head; justify-content: center; }
+.cp-stage .qq-rail { grid-area: rail; }
+.cp-main { grid-area: main; display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 440px); gap: clamp(24px, 5vw, 80px); width: min(100%, 1180px); justify-self: center; min-height: 0; align-items: center; }
+
+/* Cover: wächst mit der freien Höhe, Platz für die Scheinwerfer bleibt */
+.cp-poster { container-type: size; height: 100%; min-height: 0; display: grid; align-content: center; justify-items: center; gap: 6px; position: relative; z-index: 2; }
+.cp-frame { position: relative; width: min(100cqw, calc((100cqh - 44px) * 2 / 3)); aspect-ratio: 2 / 3; border-radius: 3px; overflow: hidden; background: #1b1211;
+  box-shadow: 0 0 0 1px rgb(201 164 92 / .55), 0 0 0 6px #1a1210, 0 0 0 7px rgb(201 164 92 / .35), 0 24px 44px rgb(0 0 0 / .65); }
+.cp-poster .qq-lamps { width: calc(min(100cqw, calc((100cqh - 44px) * 2 / 3)) * .62); }
+.cp-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+  filter: blur(var(--cp-blur, 0px));
+  transition: filter .7s cubic-bezier(.3, .7, .2, 1), opacity .35s; }
+.cover-puzzle[data-reveal="blur"] .cp-img { transform: scale(1.12); }
+.cover-puzzle[data-reveal="clear"] .cp-img { transform: none; transition: filter .9s ease, transform .9s ease; }
+.cp-pixels { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s ease; image-rendering: pixelated; }
+.cover-puzzle[data-reveal="pixel"] .cp-pixels { opacity: 1; transition: none; }
+.cover-puzzle[data-reveal="pixel"] .cp-img { visibility: hidden; } /* das scharfe Cover liegt nie offen unter dem Raster */
+.cover-puzzle.is-hiding .cp-img { opacity: 0; transition: none; }
+
+/* Kacheln: 4 × 6 dunkle Messingplättchen, die einzeln wegkippen */
+.cp-tiles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(6, 1fr); pointer-events: none; }
+.cp-tile { background: radial-gradient(120% 90% at 30% 20%, #2c1d18, #150d0c 70%); box-shadow: inset 0 0 0 1px rgb(201 164 92 / .22), inset 0 1px 0 rgb(255 230 180 / .06);
+  transition: opacity .5s ease, transform .55s cubic-bezier(.4, 0, .2, 1); }
+.cp-tile.is-open { opacity: 0; transform: scale(.82) rotate(-4deg); }
+.cover-puzzle:not([data-reveal="tiles"]) .cp-tile.is-open, .cover-puzzle.is-hiding .cp-tile { transition: none; }
+.cover-puzzle:not([data-reveal="tiles"]):not([data-reveal="clear"]) .cp-tiles { display: none; }
+
+/* Programmzettel */
+.cp-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: center; position: relative; z-index: 3; min-width: 0; }
+.cp-side .qq-kicker { margin: 0; font-size: .72rem; }
+.cp-meter { display: flex; align-items: center; gap: 14px; }
+.cp-bulbs { display: flex; gap: 8px; }
+.cp-bulbs i { width: 14px; height: 14px; border-radius: 50%; background: #3a2c22; box-shadow: inset 0 0 0 1px rgb(201 164 92 / .45); transition: background .35s, box-shadow .35s; }
+.cp-bulbs i.is-on { background: radial-gradient(circle at 40% 35%, #fff4cf, #f1c66a 55%, #b8862e); box-shadow: 0 0 10px rgb(255 214 140 / .7), inset 0 0 0 1px rgb(255 236 190 / .6); }
+.cp-worth { font: 400 1.25rem/1 var(--font-display); color: var(--qq-ink); }
+
+.cp-guess { position: relative; }
+.cp-guess[hidden] { display: none; }
+.cp-input { width: 100%; box-sizing: border-box; padding: 12px 2px 10px; font: 400 1.35rem/1.2 var(--font-display); color: var(--qq-ink); background: transparent;
+  border: 0; border-bottom: 2px solid var(--qq-brass); border-radius: 0; outline: none; }
+.cp-input::placeholder { color: rgb(179 165 150 / .55); }
+.cp-input:focus-visible { border-bottom-color: var(--qq-gold); box-shadow: 0 6px 14px -10px rgb(227 194 122 / .9); }
+.cp-input::-webkit-search-cancel-button { filter: invert(.7) sepia(1); }
+.cp-suggest { position: absolute; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none; z-index: 6;
+  background: #1b1211; border: 1px solid rgb(201 164 92 / .4); border-radius: 6px; box-shadow: 0 18px 40px rgb(0 0 0 / .6); }
+.cp-suggest li { padding: 9px 12px; border-radius: 4px; cursor: pointer; font: 400 .98rem/1.3 var(--font-text); color: var(--qq-ink); }
+.cp-suggest li span { color: var(--qq-muted); }
+.cp-suggest li[aria-selected="true"], .cp-suggest li[role="option"]:hover { background: rgb(201 164 92 / .16); }
+.cp-suggest .cp-none { color: var(--qq-muted); cursor: default; font-style: italic; }
+
+.cp-misses { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.cp-misses:empty { display: none; }
+.cp-misses li { padding: 6px 12px; border-radius: 3px; background: #f2e6d0; color: #2a1b12; font: 600 .84rem/1.2 var(--font-text); text-decoration: line-through; text-decoration-color: #c62a32; text-decoration-thickness: 2px;
+  box-shadow: 0 4px 10px rgb(0 0 0 / .4); animation: qq-hint .35s cubic-bezier(.2, .8, .3, 1.3) both; }
+.cp-misses li span { color: #6b5848; }
+
+/* Vier Titel zur Wahl: Karten wie Eintrittskarten */
+.cp-choices { display: grid; gap: 10px; }
+.cp-choices[hidden] { display: none; }
+.cp-choice { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 4px;
+  background: linear-gradient(90deg, rgb(201 164 92 / .14), rgb(201 164 92 / .05)); border: 1px solid rgb(201 164 92 / .4);
+  font: 400 1.05rem/1.25 var(--font-display); color: var(--qq-ink); transition: transform .2s cubic-bezier(.2, .8, .3, 1.2), background .2s, border-color .2s, opacity .3s;
+  animation: qq-deal .4s cubic-bezier(.2, .7, .2, 1) both; }
+.cp-choice:nth-child(2) { animation-delay: 60ms; } .cp-choice:nth-child(3) { animation-delay: 120ms; } .cp-choice:nth-child(4) { animation-delay: 180ms; }
+.cp-choice span span { color: var(--qq-muted); }
+.cp-choice kbd { font: 700 .72rem/1 var(--font-text); color: var(--qq-gold); border: 1px solid rgb(201 164 92 / .5); border-radius: 3px; padding: 4px 6px; }
+.cp-choice:not(:disabled):hover { transform: translateX(4px); border-color: var(--qq-brass); background: rgb(201 164 92 / .2); }
+.cp-choice:disabled { cursor: default; opacity: .45; }
+.cp-choice.is-answer { opacity: 1; border-color: var(--qq-gold); background: rgb(227 194 122 / .22); box-shadow: 0 0 18px rgb(227 194 122 / .25); }
+.cp-choice.is-chosen:not(.is-answer) { opacity: 1; border-color: #c62a32; background: rgb(198 42 50 / .16); }
+
+.cp-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.cp-actions button { all: unset; cursor: pointer; display: inline-flex; align-items: center; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--qq-brass);
+  color: var(--qq-gold); font: 700 .74rem/1 var(--font-text); letter-spacing: .14em; text-transform: uppercase; }
+.cp-actions button:hover:not(:disabled) { background: rgb(201 164 92 / .12); }
+.cp-actions button:disabled { opacity: .35; cursor: default; }
+.cp-actions button[hidden] { display: none; }
+.cp-rule { margin: 0; font: italic 400 .84rem/1.4 var(--font-text); color: var(--qq-muted); max-width: 46ch; }
+.cp-side .cp-result { grid-area: auto; justify-content: flex-start; min-height: 0; }
+.cp-side > * { grid-column: 1; }
+.cp-result .qq-verdict { text-align: left; }
+.is-reveal .cp-actions, .is-reveal .cp-rule { display: none; }
+
+/* Auflösung: Cover hebt sich, Scheinwerfer (Regeln wie .qq-choice.is-lit in quiz.css) */
+.cover-puzzle.is-reveal .cp-poster { z-index: 4; }
+.cover-puzzle.is-reveal .cp-frame { box-shadow: 0 0 0 2px var(--qq-gold), 0 0 0 7px #1a1210, 0 0 0 8px var(--qq-gold), 0 0 40px rgb(var(--beam) / .3), 0 26px 46px rgb(0 0 0 / .7); transition: box-shadow .55s ease-in-out; }
+.cp-poster.is-lit .qq-lamp-head { transform: rotate(var(--qq-tilt, 0deg)); }
+.cp-poster.is-lit .qq-beam { opacity: 1; transition-delay: .65s; }
+.cp-poster.is-lit .qq-lamp-lens { fill: rgb(var(--beam)); filter: drop-shadow(0 0 3px rgb(var(--beam) / .7)); transition: fill .55s ease-in-out .65s, filter .55s ease-in-out; }
+.quiz-night.is-red .cp-poster.is-lit .qq-lamp-lens { transition-delay: 0s; }
+.cover-puzzle.is-loading .cp-frame { opacity: .5; }
+.cover-puzzle.is-reveal .cp-side { z-index: 4; }
+
+@media (max-width: 760px) {
+  /* Handy: Seite wächst mit (kein fester Saal), Cover oben, Zettel darunter */
+  .quiz-night.is-inline.cover-puzzle { height: auto; min-height: 0; }
+  .quiz-night .qq-stage.cp-stage { grid-template-rows: auto auto auto; height: auto; overflow: visible; }
+  .cp-main { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 18px; }
+  .cp-poster { height: auto; container-type: normal; }
+  .cp-frame { width: min(62vw, 300px); }
+  .cp-poster .qq-lamps { width: calc(min(62vw, 300px) * .62); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cp-img, .cp-tile, .cp-pixels, .cp-choice, .cp-misses li { transition: none; animation: none; }
+}
+
+/* Reiter „Cover-Puzzle": unten kein großer Seitenrand (wie beim Quizabend) */
+.shell:has(> #puzzle-panel:not([hidden])) { padding-bottom: 12px; }

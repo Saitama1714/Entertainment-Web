@@ -21,6 +21,8 @@ const DEFAULTS = {
   omdbApiKey: "",
   quizStats: null,               // Quizabend: {played, correct, streak, best} (js/logic/quiz-logic.js)
   quizCategories: null,          // … gewählte Kategorien (null = alle): quotes | trivia | people | facts | mine
+  puzzleStats: null,             // Cover-Puzzle: {played, solved, points, streak, best} (js/logic/puzzle-logic.js)
+  puzzleReveal: "tiles",         // … Aufdecken: "tiles" | "blur" | "pixel"
   quizPosters: {},               // … Plakate für Filme außerhalb der Kinothek: {"v3|Titel (Jahr)": {u: url | "", t: Zeitpunkt}}
   introMode: "hourly",           // Kinovorhang: "always" | "hourly" | "every2h" | "daily" | "off"
   clickEffect: "zoom",           // Klick-Animation für Links: "zoom" | "off"

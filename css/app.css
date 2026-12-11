@@ -18,4 +18,7 @@
 @import url("page-build.css");   /* Aufbau der Übersicht beim Öffnen */
 @import url("occasions.css");   /* Anlässe im Foyer (Advent … Geburtstage) */
 @import url("quiz.css");   /* Quizabend (Filmquiz) */
+@import url("cover-puzzle.css");   /* Cover-Puzzle (baut auf quiz.css auf) */
+@import url("album.css");   /* Kinokarten-Album */
+@import url("premiere.css");   /* Zufallsvorstellung nach dem Ziehen unter „Heute“ */
 @import url("page-enter.css");   /* Auftritt der Seiten (Übersicht, Lesezeichen, Entertainment) */

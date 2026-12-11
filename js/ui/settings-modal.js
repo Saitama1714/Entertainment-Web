@@ -1,4 +1,5 @@
 import { IMPORT_WINDOW_OPTIONS, IMPORT_WINDOW_DAYS, setImportWindowDays, missingCovers } from "../logic/movies-logic.js";
+import { PUZZLE_REVEALS, DEFAULT_PUZZLE_REVEAL, readReveal } from "../logic/puzzle-logic.js";
 import { $, escapeHtml } from "../utils/dom.js";
 import { openModal, closeModal } from "../utils/modal.js";
 import { saveDashboardData, importDashboard, getDashboardData, syncBootMirror } from "../storage.js";
@@ -293,6 +294,7 @@ function coverGapsHtml(state) {
 const ENTERTAINMENT_TABS = {
   "universe-intro-select": "universe",
   "duel-intro-select": "duel",
+  "puzzle-reveal-select": "puzzle",
   "import-window-select": "titles",
   "reminder-select": "titles",
   "sort-downloads-check": "titles",
@@ -395,7 +397,10 @@ export function openSettingsModal(state, onImported, tools = null) {
         ${row({ label: "Urknall im Filmuniversum", labelFor: "universe-intro-select", help: "Die Sterne fliegen aus der Mitte an ihren Platz.",
           control: select("universe-intro-select", UNIVERSE_INTRO_OPTIONS, state.universeIntro || DEFAULT_UNIVERSE_INTRO) })}
         ${row({ label: "Auftritt in „Du gegen IMDb“", labelFor: "duel-intro-select", help: "Die Titel fliegen aus beiden Ecken ins Feld, der Ring füllt sich, der Stempel fällt.",
-          control: select("duel-intro-select", UNIVERSE_INTRO_OPTIONS, state.duelIntro || DEFAULT_DUEL_INTRO) })}`)}`)}
+          control: select("duel-intro-select", UNIVERSE_INTRO_OPTIONS, state.duelIntro || DEFAULT_DUEL_INTRO) })}`)}
+      ${group("Cover-Puzzle", `
+        ${row({ label: "So klärt sich das Cover auf", labelFor: "puzzle-reveal-select", help: "In fünf Stufen, jeder Fehlversuch deckt eine weitere auf. Gilt sofort, auch für das Cover, das gerade zu raten ist.",
+          control: select("puzzle-reveal-select", PUZZLE_REVEALS, readReveal(state.puzzleReveal)) })}`)}`)}
 
     ${page("marks", "Lesezeichen", "", `
       ${group("Lesezeichen", `
@@ -489,7 +494,7 @@ export function openSettingsModal(state, onImported, tools = null) {
     ["#intro-mode-select", "hourly"], ["#build-style-select", DEFAULT_BUILD_STYLE], ["#build-intro-select", DEFAULT_BUILD_INTRO],
     ["#showcase-takt-select", DEFAULT_SHOWCASE_TAKT], ['input[name="click-effect"]', "zoom"], ['input[name="click-duration"]', "450"],
     ["#logo-mode-select", LOGO_DEFAULTS.mode], ['input[name="logo-effect"]', LOGO_DEFAULTS.effects], ['input[name="logo-tempo"]', LOGO_DEFAULTS.tempo],
-    ["#universe-intro-select", DEFAULT_UNIVERSE_INTRO], ["#duel-intro-select", DEFAULT_DUEL_INTRO], ["#bookmark-sort-select", "own"],
+    ["#universe-intro-select", DEFAULT_UNIVERSE_INTRO], ["#duel-intro-select", DEFAULT_DUEL_INTRO], ["#puzzle-reveal-select", DEFAULT_PUZZLE_REVEAL], ["#bookmark-sort-select", "own"],
     ["#reminder-select", "30"], ["#import-window-select", String(IMPORT_WINDOW_DAYS)], ["#sort-downloads-check", true],
     ['input[name="occasion"]', true], ["#hijri-offset-select", "0"],
     ["#backup-reminder-select", "30"], ["#auto-backup-check", true], ["#website-file-check", true],
@@ -587,6 +592,12 @@ export function openSettingsModal(state, onImported, tools = null) {
   $("#universe-intro-select").onchange = async event => {
     state.universeIntro = event.target.value;
     await saveDashboardData({ universeIntro: state.universeIntro });
+    notify("Gespeichert.", "success");
+  };
+  $("#puzzle-reveal-select").onchange = async event => {
+    state.puzzleReveal = readReveal(event.target.value);
+    await saveDashboardData({ puzzleReveal: state.puzzleReveal });
+    window.dispatchEvent(new CustomEvent("dashboard:puzzle-reveal"));
     notify("Gespeichert.", "success");
   };
   $("#duel-intro-select").onchange = async event => {

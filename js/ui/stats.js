@@ -7,6 +7,7 @@ import {
   emptyTonight, tonightPool, reelCandidates, reelSequence, tonightChoices, drawTonight, runtimeOf, runtimeLabel, runtimeLimitLabel,
 } from "../logic/tonight-logic.js";
 import { flapNumberHtml, playFlapsWhenVisible } from "./split-flap.js";
+import { playPremiere } from "./premiere.js";
 
 /*
  * Registerkarte „Heute" unter Entertainment (früher „Auf einen Blick"):
@@ -14,7 +15,9 @@ import { flapNumberHtml, playFlapsWhenVisible } from "./split-flap.js";
  * „Was schaue ich heute?": links Eingrenzungen (Laufzeit als Schieberegler,
  * Art, Medium, Genre aus den ungesehenen Titeln, „Nur ungesehene"), rechts
  * die Ziehung - Cover rattern wie ein Spielautomat durch und bremsen auf dem
- * gezogenen Titel ab (Cover-Roulette), darunter zwei Alternativen.
+ * gezogenen Titel ab (Cover-Roulette), darunter zwei Alternativen. Danach
+ * kündigt die Zufallsvorstellung (js/ui/premiere.js) den Titel wie eine
+ * Premiere an; schließt man sie, steht der Vorschlag hier wie gewohnt.
  * Eingrenzungen gelten nur für die laufende Sitzung. Rechenlogik:
  * js/logic/tonight-logic.js.
  */
@@ -145,7 +148,21 @@ function draw() {
   stale = false;
   updateButton(pool);
   if (!current.pick) { renderResult(pool); return; }
-  spin(pool, () => renderResult(pool));
+  // Erst die Vorstellung (verdeckt „Heute" sofort, css/premiere.css), dann das Ergebnis darunter:
+  // das gezogene Cover ist zuerst hinter dem Vorhang scharf zu sehen
+  spin(pool, () => {
+    playPremiere(current, { onAgain: draw, onSwap: swapAlt, onClose: () => $("#tonight-result .tonight-cover")?.focus({ preventScroll: true }) });
+    renderResult(pool);
+  });
+}
+
+/** Alternative nach vorn holen (auf „Heute" und in der Vorstellung). */
+function swapAlt(index) {
+  const chosen = current.alts[index];
+  if (!chosen) return current;
+  current = { pick: chosen, alts: [current.pick, ...current.alts.filter(movie => movie !== chosen)] };
+  renderResult();
+  return current;
 }
 
 /**
@@ -227,9 +244,7 @@ function bind() {
   $("#tonight-result").addEventListener("click", event => {
     const alt = event.target.closest("[data-alt]");
     if (!alt || stale) return;
-    const chosen = current.alts[Number(alt.dataset.alt)];
-    current = { pick: chosen, alts: [current.pick, ...current.alts.filter(movie => movie !== chosen)] };
-    renderResult();
+    swapAlt(Number(alt.dataset.alt));
     $("#tonight-result .tonight-cover")?.focus();
   });
 }

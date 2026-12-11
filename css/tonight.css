@@ -97,6 +97,8 @@
           mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
 }
 .tonight-reel[hidden] { display: none; }
+/* Die Cover im Roulette bleiben verschwommen - welcher Film es ist, zeigt erst der Vorhang (css/premiere.css) */
+.tonight-reel .tonight-strip > * { filter: blur(16px) saturate(.8); }
 .tonight-strip { position: absolute; top: 0; left: 50%; margin-left: -100px; display: flex; gap: 16px; animation: tonight-spin 3.3s cubic-bezier(.12, .75, .2, 1) both; }
 .tonight-strip .tonight-poster { width: 200px; height: 300px; aspect-ratio: auto; box-shadow: none; }
 .tonight-frame {

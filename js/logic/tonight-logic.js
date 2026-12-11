@@ -140,3 +140,22 @@ export function drawTonight(pool, { avoid = "", rng = Math.random } = {}) {
   if (shuffled.length > 1 && shuffled[0].id === avoid) shuffled.push(shuffled.shift());
   return { pick: shuffled[0], alts: shuffled.slice(1, 3) };
 }
+
+/* ---- Zufallsvorstellung (Ziel 10): Ankündigung nach dem Ziehen ------------ */
+
+/** Uhrzeit "22:10", aufgerundet auf volle 5 Minuten. */
+export function clockAfter(now, minutes) {
+  const end = new Date(now.getTime() + minutes * 60000);
+  const rounded = new Date(Math.ceil(end.getTime() / 300000) * 300000);
+  return `${String(rounded.getHours()).padStart(2, "0")}:${String(rounded.getMinutes()).padStart(2, "0")}`;
+}
+
+/**
+ * Zeile unter dem Plakat: Film „Beginn jetzt · Ende gegen 22:10",
+ * Serie „Eine Folge, rund 50 Min.", ohne Laufzeit nur „Beginn jetzt".
+ */
+export function premiereTiming(movie, now = new Date()) {
+  const minutes = runtimeOf(movie);
+  if (titleKind(movie) === "series") return minutes ? `Eine Folge, rund ${runtimeLabel(minutes)}` : "Heute eine Folge";
+  return minutes ? `Beginn jetzt · Ende gegen ${clockAfter(now, minutes)}` : "Beginn jetzt";
+}

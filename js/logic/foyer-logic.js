@@ -32,6 +32,8 @@ export const SAAL_ROOMS = [
   { tab: "year", name: "Filmjahr", line: "Dein Jahr in Filmen, Akt für Akt" },
   { tab: "duel", name: "Du gegen IMDb", line: "Das Duell – deine Wertung gegen die der Welt" },
   { tab: "quiz", name: "Quizabend", line: "Filmquiz – Zitate, Trivia und deine Kinothek, geantwortet wird mit Covern" },
+  { tab: "puzzle", name: "Cover-Puzzle", line: "Ein Cover klärt sich Stufe für Stufe auf – welcher Film ist es?" },
+  { tab: "album", name: "Kinokarten", line: "Jede Bewertung eine Eintrittskarte – dein Album zum Durchblättern." },
   { tab: "upgrade", name: "Upgrade", line: "Das Kopierwerk – was den Sprung auf 4K verdient" },
 ];
 
@@ -167,13 +169,25 @@ export function programmPicks(movies, { day, round = 0 } = {}) {
   const watchable = movies.filter(movie => titleKind(movie) !== "game");
   let pool = watchable.filter(movie => !movie.seen);
   if (!pool.length) pool = [...watchable].sort((a, b) => (Number(b.yourRating) || 0) - (Number(a.yourRating) || 0)).slice(0, 12);
-  const rng = seededRandom(`${day}#${round}`);
-  const shuffled = [...pool].sort((a, b) => String(a.id).localeCompare(String(b.id)));
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  const sorted = [...pool].sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  const shuffle = seed => {
+    const rng = seededRandom(seed), out = [...sorted];
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out.slice(0, 2);
+  };
+  let picks = shuffle(`${day}#${round}`);
+  // „Neu stecken" soll sichtbar umstecken: gleiche Tafel wie eben → weiter mischen
+  // (bei nur zwei offenen Titeln blieb sonst an manchen Tagen alles gleich)
+  if (round > 0 && pool.length >= 2) {
+    const key = list => list.map(movie => movie.id).join("|");
+    const before = key(programmPicks(movies, { day, round: round - 1 }));
+    for (let k = 1; k < 12 && key(picks) === before; k++) picks = shuffle(`${day}#${round}:${k}`);
+    if (key(picks) === before) picks = [...picks].reverse();
   }
-  return shuffled.slice(0, 2);
+  return picks;
 }
 
 /** Steckbuchstaben: Großbuchstaben, höchstens `max` Zeichen (sonst mit „…"); lange Titel brechen auf der Tafel um. */

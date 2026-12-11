@@ -1,5 +1,17 @@
 # Änderungen
 
+## 1.28.0 – Zufallsvorstellung (Dashboard 2.55.0)
+- **Heute → Ziehen:** Nach dem Roulette startet eine kleine Vorstellung: Der
+  Saal dimmt, Countdown 3 – 2 – 1, der Samtvorhang öffnet sich, der Titel
+  zündet als Leuchtreklame, dazu Scheinwerfer und Konfetti. Darunter Jahr,
+  Laufzeit, Genre und „Ende gegen …“, mit „Nochmal ziehen“ und zwei
+  Alternativen. Klick oder Taste springt ans Ende, Esc schließt.
+- Im Roulette sind alle Cover verschwommen, damit die Enthüllung eine
+  Überraschung bleibt.
+- Nur im Dashboard bleiben: das Cover-Puzzle, das Kinokarten-Album, der
+  Kino-Jahrestag auf der Übersicht und „Neu stecken“ im Foyer; ihr Code kommt
+  über die gemeinsamen Dateien mit, wird auf der Website aber nicht angezeigt.
+
 ## 1.27.0 – Laden ohne Springen (Dashboard 2.54.0)
 - **Kinothek:** Die Seite erscheint in einem Zug, sobald sie fertig ist –
   kein kurz aufblitzender Reiter „Titel“ und kein nachrutschendes Gerüst mehr.

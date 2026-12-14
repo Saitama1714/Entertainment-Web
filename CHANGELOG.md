@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.28.1 – Gleichstand mit Dashboard 2.56.0
+- Gebaut aus Dashboard 2.56.0. Keine sichtbaren Änderungen: Der Adventskranz
+  nur am Adventssonntag (sonst klein an der Girlande, Weihnachtsdeko bis
+  Dreikönig), das Sortieren der Lesezeichen mit Bewegung und „Alles anzeigen“
+  zum Reiter „Titel“ gibt es nur im Dashboard; ihr Code kommt über die
+  gemeinsamen Dateien mit.
+
 ## 1.28.0 – Zufallsvorstellung (Dashboard 2.55.0)
 - **Heute → Ziehen:** Nach dem Roulette startet eine kleine Vorstellung: Der
   Saal dimmt, Countdown 3 – 2 – 1, der Samtvorhang öffnet sich, der Titel

@@ -56,7 +56,7 @@
 :root[data-occasion="oscar"] #movie-preview .movie-card { filter: drop-shadow(0 18px 24px rgb(0 0 0 / .55)); }
 
 /* ---- Vitrine (statt Zitat) ---------------------------------------------- */
-:root[data-occasion] .foyer-quote { display: none; }
+.foyer-aside:has(> #occasion-card) > .foyer-quote { display: none; } /* nur wenn die Vitrine steht – an Adventswerktagen bleibt das Zitat */
 .occasion-card {
   position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; overflow: hidden;
   padding: 14px 20px 16px; border-radius: var(--r-panel);
@@ -71,6 +71,12 @@
 
 /* ---- Girlande über der Tafel -------------------------------------------- */
 .occasion-garland { position: absolute; left: -12px; right: -12px; top: -46px; height: 64px; pointer-events: none; z-index: 2; overflow: visible; }
+/* Kleiner Adventskranz (Tage ohne Adventssonntag): hängt mittig an der Lichterkette, sanft pendelnd */
+.occasion-wreath { position: absolute; left: 50%; top: -30px; width: 124px; translate: -50% 0; z-index: 3; pointer-events: none; transform-origin: 50% 0;
+  filter: drop-shadow(0 6px 8px rgb(0 0 0 / .55)); animation: occasion-sway 7s ease-in-out infinite alternate; }
+.occasion-wreath svg { display: block; width: 100%; height: auto; }
+@keyframes occasion-sway { from { rotate: -1.6deg; } to { rotate: 1.6deg; } }
+@media (prefers-reduced-motion: reduce) { .occasion-wreath { animation: none; } }
 
 /* ---- Oscar-Nacht: Samt-Volant über der Bühne, Teppich in Perspektive ---- */
 .occasion-valance { position: absolute; left: -20px; right: -20px; top: -60px; height: 112px; pointer-events: none; z-index: 3; filter: drop-shadow(0 12px 18px rgb(0 0 0 / .55)); }

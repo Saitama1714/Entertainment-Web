@@ -2,7 +2,7 @@ import { $, escapeHtml } from "../utils/dom.js";
 import {
   activeOccasion, birthdayHints, occasionProgramme, readOccasions, daysText, adventCount, occasionLabel,
 } from "../logic/occasions-logic.js";
-import { occasionArt, garland, valance, carpet, batsLayer, streamersLayer } from "./occasion-art.js";
+import { occasionArt, garland, valance, carpet, batsLayer, streamersLayer, hangingWreath } from "./occasion-art.js";
 
 /*
  * Anlässe im Foyer (2.50) - die Oberfläche. Auf der Übersicht im Foyer:
@@ -85,7 +85,7 @@ function caption(occasion, appState) {
   const now = new Date();
   const config = readOccasions(appState?.occasions);
   switch (occasion.id) {
-    case "advent": return [`${occasion.advent || 1}. Advent`, `Heute öffnet Türchen ${now.getDate()}.`];
+    case "advent": return [`${occasion.advent || 1}. Advent`, now.getMonth() === 10 ? "Bald öffnet das erste Türchen." : `Heute öffnet Türchen ${now.getDate()}.`];
     case "xmas": return ["Weihnachten", "Frohe Weihnachten – die Geschenke liegen bereit."];
     case "nye": return occasion.newYear ? ["Neujahr", `Willkommen in ${now.getFullYear()}!`] : ["Silvester", `Gleich beginnt ${now.getFullYear() + 1}.`];
     case "oscar": return ["Oscar-Nacht", "Der rote Teppich ist ausgerollt."];
@@ -102,14 +102,16 @@ function caption(occasion, appState) {
 
 function renderDecor(occasion, appState) {
   const root = document.documentElement;
-  ["#occasion-card", "#occasion-garland", "#occasion-carpet", "#occasion-valance", "#occasion-fx"].forEach(sel => $(sel)?.remove());
+  ["#occasion-card", "#occasion-garland", "#occasion-wreath", "#occasion-carpet", "#occasion-valance", "#occasion-fx"].forEach(sel => $(sel)?.remove());
   fx?.stop(); fx = null;
   if (!occasion) { delete root.dataset.occasion; return; }
   root.dataset.occasion = occasion.id;
   const moving = motion();
   const [eyebrow, line] = caption(occasion, appState);
 
-  const quote = $("#foyer-quote");
+  // Advent ohne Sonntag: kein großer Kranz in der Vitrine – das Zitat bleibt, der Kranz hängt klein an der Lichterkette
+  const smallWreath = occasion.id === "advent" && !occasion.sunday;
+  const quote = smallWreath ? null : $("#foyer-quote");
   quote?.insertAdjacentHTML("beforebegin", `<div class="occasion-card" id="occasion-card" data-foyer role="img" aria-label="${escapeHtml(`${eyebrow}: ${line}`)}">
       <div class="occasion-art">${occasionArt(occasion, { motion: moving })}</div>
       <span class="foyer-eyebrow">${escapeHtml(eyebrow)}</span>
@@ -119,6 +121,7 @@ function renderDecor(occasion, appState) {
   if (board) {
     const art = garland(occasion, board.offsetWidth + 24, { motion: moving });
     if (art) board.insertAdjacentHTML("afterbegin", `<div class="occasion-garland" id="occasion-garland" data-foyer aria-hidden="true">${art}</div>`);
+    if (smallWreath) board.insertAdjacentHTML("afterbegin", `<div class="occasion-wreath" id="occasion-wreath" data-foyer role="img" aria-label="${escapeHtml(occasion.after ? "Adventskranz, alle vier Kerzen brennen" : `Adventskranz, ${occasion.advent} ${occasion.advent === 1 ? "Kerze brennt" : "Kerzen brennen"}`)}">${hangingWreath(occasion.advent || 1, { motion: moving })}</div>`);
     if (occasion.id === "oscar") { // Premiere: roter Teppich in Perspektive unter der Tafel, Samt-Volant darüber
       board.insertAdjacentHTML("beforeend", `<div class="occasion-carpet" id="occasion-carpet" data-foyer aria-hidden="true">${carpet(board.offsetWidth, 58)}</div>`);
       const stage = $("#foyer-stage");
@@ -262,7 +265,7 @@ function sampleOccasion(id, appState) {
   const config = readOccasions(appState?.occasions);
   const now = new Date();
   switch (id) {
-    case "advent": return { id, advent: Math.max(1, adventCount(now)) || 2, snow: false };
+    case "advent": return { id, advent: Math.max(1, adventCount(now)) || 2, sunday: true, snow: false }; // Vorschau: der Adventssonntag mit großem Kranz
     case "xmas": return { id, advent: 4, snow: true };
     case "ramadan": return { id, ramadanDay: 12 };
     case "bday": return { id, name: config.me.name };

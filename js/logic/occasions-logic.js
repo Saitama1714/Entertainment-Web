@@ -17,7 +17,7 @@ import { seededRandom, boardText } from "./foyer-logic.js";
  */
 
 export const OCCASIONS = [
-  { id: "advent", label: "Advent", when: "1.–23. Dezember" },
+  { id: "advent", label: "Advent", when: "1. Advent bis 6. Januar" },
   { id: "xmas", label: "Weihnachten", when: "24.–26. Dezember" },
   { id: "nye", label: "Silvester", when: "31. Dezember und 1. Januar" },
   { id: "oscar", label: "Oscar-Nacht", when: "am eingetragenen Tag" },
@@ -143,7 +143,15 @@ export function activeOccasion(date, settings) {
   if (on("halloween") && month === 10 && day >= 30) return { id: "halloween" };
   if (on("oscar") && config.oscarDate && config.oscarDate.slice(5) === md && Number(config.oscarDate.slice(0, 4)) === date.getFullYear()) return { id: "oscar" };
   if (on("ramadan") && hijri.month === 9) return { id: "ramadan", ramadanDay: hijri.day };
-  if (on("advent") && month === 12 && day <= 23) return { id: "advent", advent: Math.max(1, adventCount(date)), snow: day >= 20 };
+  // Advent (Nutzerwahl 14.12.2026): vom 1. Advent bis 23.12. und – zwischen den Festen – 27.–30.12. und 2.–6.1.
+  // Nur an den Adventssonntagen steht der große Kranz in der Vitrine (sunday), sonst hängt er klein an der Girlande.
+  const today = startOfDay(date);
+  if (on("advent") && (month === 11 || (month === 12 && day <= 23)) && today >= firstAdvent(date.getFullYear())) {
+    return { id: "advent", advent: Math.max(1, adventCount(date)), sunday: date.getDay() === 0, snow: month === 12 && day >= 20 };
+  }
+  if (on("advent") && ((month === 12 && day >= 27 && day <= 30) || (month === 1 && day >= 2 && day <= 6))) {
+    return { id: "advent", advent: 4, sunday: false, snow: true, after: true };
+  }
   if (on("summer") && ((month === 6 && day >= 21) || month === 7 || month === 8)) return { id: "summer" };
   return null;
 }
@@ -218,7 +226,11 @@ export function occasionBoard(occasion, picks = [], date = new Date()) {
   const untilMidnight = () => { const left = Math.max(0, (addDays(date, 1) - date) / 60000); return `${Math.floor(left / 60)} STD. ${Math.round(left % 60)} MIN.`; };
   const daysToEve = Math.max(0, Math.round((new Date(date.getFullYear(), 11, 24) - startOfDay(date)) / DAY));
   switch (occasion.id) {
-    case "advent": return [{ text: `ADVENT · TÜRCHEN ${date.getDate()}` }, ...line("JETZT", first), ...line("DANACH", second), { text: daysToEve === 1 ? "MORGEN IST HEILIGABEND" : `NOCH ${daysToEve} TAGE BIS HEILIGABEND` }];
+    case "advent": {
+      if (occasion.after && date.getMonth() === 0) return [{ text: "FROHES NEUES JAHR" }, ...line("JETZT", first), ...line("DANACH", second), { text: "WEIHNACHTSZEIT BIS DREIKÖNIG" }];
+      if (occasion.after) { const toNye = 31 - date.getDate(); return [{ text: "ZWISCHEN DEN JAHREN" }, ...line("JETZT", first), ...line("DANACH", second), { text: toNye === 1 ? "MORGEN IST SILVESTER" : `NOCH ${toNye} TAGE BIS SILVESTER` }]; }
+      return [{ text: occasion.sunday ? `${occasion.advent}. ADVENT` : `ADVENT · TÜRCHEN ${date.getDate()}` }, ...line("JETZT", first), ...line("DANACH", second), { text: daysToEve === 1 ? "MORGEN IST HEILIGABEND" : `NOCH ${daysToEve} TAGE BIS HEILIGABEND` }];
+    }
     case "xmas": return [{ text: "FROHE WEIHNACHTEN" }, ...line("FESTVORSTELLUNG", first), ...line("DANACH", second), { text: "SCHÖNE FEIERTAGE" }];
     case "nye": return occasion.newYear
       ? [{ text: `PROSIT ${date.getFullYear()}` }, { tag: "JETZT", text: `DEIN FILMJAHR ${date.getFullYear() - 1}` }, ...line("DANACH", first), { text: "EIN GUTES NEUES JAHR" }]

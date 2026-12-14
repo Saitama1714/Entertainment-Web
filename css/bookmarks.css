@@ -31,6 +31,15 @@
 .favorite-item { position: relative; min-width: 0; display: grid; }
 .favorite-item.is-dragging { opacity: .45; }
 .bookmark-grid.is-sorting .favorite-item { cursor: grab; }
+#pinned-bookmarks { position: relative; } /* Bezug für offsetLeft/Top beim Ziehen */
+/* Ziehen (2.56): angehobene Kachel mit Messingrand und tiefem Schatten */
+.bookmark-grid.is-sorting .favorite-item { touch-action: none; user-select: none; -webkit-user-select: none; }
+.bookmark-grid.is-sorting .bookmark-tile { transition: box-shadow .28s ease, background-color .28s ease, border-color .28s ease; }
+.favorite-item.is-lifted { z-index: 20; will-change: transform; }
+.bookmark-grid.is-dragging-tile, .bookmark-grid.is-dragging-tile * { cursor: grabbing !important; }
+.favorite-item.is-lifted .bookmark-tile { border-style: solid; border-color: var(--brass); background: var(--surface-hover);
+  box-shadow: 0 16px 30px rgb(0 0 0 / .45), 0 4px 10px rgb(0 0 0 / .3); }
+.favorite-item.is-lifted .favorite-remove { opacity: 0; transition: opacity .15s; }
 .favorite-remove {
   position: absolute; z-index: 8; top: -8px; right: -8px;
   width: 28px; height: 28px; display: grid; place-items: center; padding: 0;

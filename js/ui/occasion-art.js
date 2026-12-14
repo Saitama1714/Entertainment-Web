@@ -209,6 +209,17 @@ export function garland(occasion, width, { motion = true } = {}) {
   return `<svg viewBox="0 0 ${W} 64" width="${W}" height="64" aria-hidden="true" focusable="false" preserveAspectRatio="none">${defs}${out}</svg>`;
 }
 
+/**
+ * Kleiner Adventskranz für die Tage ohne Adventssonntag: hängt an einem roten Band
+ * an der Lichterkette über der Programmtafel (Nutzerwahl 14.12.2026), brennende Kerzen = vergangene Adventssonntage.
+ */
+export function hangingWreath(lit, { motion = true } = {}) {
+  return `<svg viewBox="4 -40 192 150" aria-hidden="true" focusable="false">${defs}
+    <path d="M100,-40 L100,22" stroke="#9c1b22" stroke-width="5"/><path d="M100,-40 L100,22" stroke="#d9474e" stroke-width="1.6" opacity=".6"/>
+    <path d="M100,18 q-14,-12 -20,-2 q6,8 20,2 q14,-12 20,-2 q-6,8 -20,2" fill="#b3242b" stroke="#7a1218" stroke-width="1.2"/>
+    ${wreath(100, 64, lit, motion)}</svg>`;
+}
+
 /** Samt-Volant mit Goldfransen über der Bühne (Oscar-Nacht), Breite in px, Höhe 110. */
 export function valance(width) {
   const W = Math.max(300, width), n = Math.max(4, Math.round(W / 300));

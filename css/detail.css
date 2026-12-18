@@ -28,11 +28,6 @@
 .detail-backdrop.has-ambient .detail-backdrop-glow { opacity: 1; }
 /* Dunkler Schleier, damit Schrift auf jedem Cover lesbar bleibt */
 .detail-backdrop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(10 6 5 / .28), rgb(10 6 5 / .12) 28%, rgb(10 6 5 / .42) 52%, rgb(10 6 5 / .2) 80%, transparent); } /* Angaben bleiben lesbar */
-:root[data-theme="light"] .detail-backdrop img { filter: blur(64px) saturate(1.4) brightness(1.15); }
-:root[data-theme="light"] .detail-backdrop.is-ready img { opacity: .45; }
-:root[data-theme="light"] .detail-backdrop::after { background: linear-gradient(180deg, rgb(255 250 244 / .35), transparent 50%); }
-:root[data-theme="light"] .detail-backdrop-glow { opacity: 0; }
-:root[data-theme="light"] .detail-backdrop.has-ambient .detail-backdrop-glow { opacity: .6; }
 @media (prefers-reduced-motion: reduce) {
   .detail-backdrop img, .detail-backdrop-glow { transition: none; }
 }
@@ -40,7 +35,6 @@
 /* Titel groß wie auf einem Plakat */
 .page-head:has(+ .detail-layout) { margin-bottom: var(--s-6); } /* auch im Nachbau für den Cover-Flug */
 .page-head:has(+ .detail-layout) h1 { font-size: clamp(2.6rem, 1.6rem + 3.2vw, 4.6rem); line-height: .98; text-shadow: 0 2px 30px rgb(0 0 0 / .35); }
-:root[data-theme="light"] .page-head:has(+ .detail-layout) h1 { text-shadow: none; }
 
 .detail-main { min-width: 0; }
 .detail-layout.is-missing { display: block; }
@@ -156,9 +150,6 @@
   font-weight: 600;
   user-select: none;
   filter: drop-shadow(0 0 1px rgb(225 173 102 / .35)) drop-shadow(0 8px 14px rgb(0 0 0 / .6));
-}
-:root[data-theme="light"] .seen-ticket {
-  filter: drop-shadow(0 1px 1px rgb(32 31 29 / .3)) drop-shadow(0 6px 12px rgb(32 31 29 / .18));
 }
 .seen-ticket-card {
   position: relative;

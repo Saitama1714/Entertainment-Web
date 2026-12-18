@@ -1,25 +1,36 @@
 /*
- * Design „Foyer" (2.41): zweites Design neben Kino-Noir, umschaltbar in den
- * Einstellungen (`design`). Reine Funktionen - Spule (Navigation), Saalschilder,
- * Programmtafel und Kasse. Oberfläche in js/ui/foyer.js, Aussehen in
- * css/foyer.css; getestet in tests/foyer.test.mjs.
- *
- * Am Handy und in schmalen Fenstern gilt immer Kino-Noir (Nutzerwunsch);
- * wer dort die Desktop-Ansicht wählt, bekommt ein breites Fenster und damit
- * das Foyer.
+ * Design „Foyer" (2.41). Seit 2.58 das einzige Design (Kino-Noir entfernt,
+ * Nutzerwunsch 18.12.2026) - auch am Handy und in schmalen Fenstern.
+ * Reine Funktionen - Spule (Navigation), Saalschilder, Programmtafel und
+ * Kasse. Oberfläche in js/ui/foyer.js, Aussehen in css/foyer.css; getestet in
+ * tests/foyer.test.mjs.
  */
 import { titleKind } from "./movies-logic.js";
 
-export const DESIGNS = ["noir", "foyer"];
-export const DEFAULT_DESIGN = "noir";
-/** Ab dieser Fensterbreite darf das Foyer erscheinen (darunter Kino-Noir, wie die Handy-Grenze im Styleguide). */
+/**
+ * Design-Register (2.58). Der Wechsel zwischen Designs bleibt fester
+ * Bestandteil: Der Nutzer will weitere Designs ausarbeiten (Idee: „Cozy Home
+ * Office"). Ein neues Design bekommt hier einen Eintrag ({id, label, skin} -
+ * `skin` landet als <html data-skin>), eigene Stylesheets unter diesem
+ * data-skin und erscheint dann von selbst in Einstellungen → Aussehen
+ * (die Auswahl zeigt sich erst ab zwei Designs). Alte Werte wie "noir"
+ * fallen auf das Standard-Design zurück.
+ */
+export const DESIGNS = [
+  { id: "foyer", label: "Foyer", skin: "foyer" },
+];
+export const DEFAULT_DESIGN = "foyer";
+/** Handy-Grenze (Styleguide): darunter die schmale Fassung des Designs (z. B. Wegweiser als Blatt). */
 export const FOYER_MIN_WIDTH = 681;
 
-/** Gespeicherter Wert → "noir" | "foyer". */
-export const readDesign = value => (DESIGNS.includes(value) ? value : DEFAULT_DESIGN);
+/** Gespeicherter Wert → id eines vorhandenen Designs. */
+export const readDesign = value => (DESIGNS.some(design => design.id === value) ? value : DEFAULT_DESIGN);
 
-/** Gilt das Foyer gerade (gewählt und breit genug)? */
-export const foyerActive = (design, width) => readDesign(design) === "foyer" && Number(width) >= FOYER_MIN_WIDTH;
+/** data-skin des Designs. */
+export const designSkin = value => DESIGNS.find(design => design.id === readDesign(value)).skin;
+
+/** Gilt das Foyer gerade? (seit 2.58 in jeder Fensterbreite) */
+export const foyerActive = design => designSkin(design) === "foyer";
 
 /* ---- Säle --------------------------------------------------------------- */
 

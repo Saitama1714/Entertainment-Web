@@ -24,7 +24,6 @@ body::before {
   opacity: .05;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .88 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-:root[data-theme="light"] body::before { opacity: .035; filter: invert(1); }
 
 h1, h2, h3, p { margin: 0; }
 
@@ -125,7 +124,6 @@ button { cursor: pointer; }
   filter: drop-shadow(0 6px 14px rgb(0 0 0 / .45));
   transition: transform .25s var(--medal-ease), filter var(--medal-time) var(--medal-ease);
 }
-:root[data-theme="light"] .brand--medallion :is(img, .brand-logo) { filter: drop-shadow(0 5px 12px rgb(60 20 20 / .28)); }
 .brand--medallion:hover :is(img, .brand-logo) { transform: rotate(-4deg) scale(1.03); }
 .brand--medallion:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
 .brand-fallback { display: none; }
@@ -184,19 +182,6 @@ body:has(.brand--medallion.is-broken) .page-head { padding-left: 0; }
 }
 .page-head-text { max-width: 62ch; }
 
-/* Lichtkegel mit Staub hinter dem Kopfbereich (js/ui/projector-dust.js) */
-.page-head.has-projector-dust { position: relative; isolation: isolate; }
-.projector-dust {
-  position: absolute; z-index: -1;
-  --dust-bleed: var(--s-5); /* so weit wie der Seitenrand (.shell) */
-  top: -44px; left: calc(-1 * var(--dust-bleed));
-  width: calc(100% + 2 * var(--dust-bleed)); height: calc(100% + 80px);
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 25%, transparent 92%), linear-gradient(to right, transparent, #000 6%, #000 90%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to bottom, #000 25%, transparent 92%), linear-gradient(to right, transparent, #000 6%, #000 90%, transparent);
-  mask-composite: intersect;
-}
 .page-head p { color: var(--text-muted); margin-top: var(--s-3); max-width: 62ch; font-size: 1rem; }
 
 /* Uhrzeit/Datum oben rechts, auf Höhe der Hauptüberschrift (nur Startseite) */

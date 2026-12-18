@@ -15,8 +15,7 @@ import { SITE } from "./host.js";
  * Neues Modul: hier eintragen, `site` bewusst setzen, Marker/Abfragen nutzen.
  */
 export const MODULES = {
-  foyer:      { label: "Design „Foyer“ (Spule, Saalschilder, Ortsschild)", site: true },
-  kinoNoir:   { label: "Design „Kino-Noir“ mit Hell/Dunkel-Auswahl",      site: false },
+  foyer:      { label: "Design „Foyer“ (Spule, Saalschilder, Ortsschild) – seit 2.58 das einzige Design", site: true },
   bookmarks:  { label: "Lesezeichen und Favoriten",                       site: false },
   foyerHome:  { label: "Foyer-Übersicht (Programmtafel, Schaukästen)",    site: false },
   occasions:  { label: "Anlässe im Foyer",                                site: false },

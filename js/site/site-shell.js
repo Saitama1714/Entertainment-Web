@@ -16,7 +16,7 @@ import { feature } from "../utils/features.js";
 /*
  * Nur Website. Kopfleiste aller Seiten: Logo-Medaillon, Foyer (Spule mit
  * „Kinothek" und „Ansicht", seit 2.57 statt Kino-Noir mit Hell/Dunkel) und der Dialog
- * „Ansicht" (wann der Kinovorhang spielt, Vorschau, Klick-Effekt, Lichtkegel,
+ * „Ansicht" (wann der Kinovorhang spielt, Vorschau, Klick-Effekt,
  * Tastenkürzel).
  * Schaltet außerdem den Kachel-Zoom beim Klick auf Links ein
  * (js/ui/link-transition.js, gemeinsam mit dem Dashboard).
@@ -26,7 +26,7 @@ import { feature } from "../utils/features.js";
  * vor dem ersten Zeichnen.
  */
 
-const KEYS = { intro: "site:intro-mode", clickEffect: "site:click-effect", clickDuration: "site:click-duration", dust: "site:projector-dust", logo: "site:logo-motion" };
+const KEYS = { intro: "site:intro-mode", clickEffect: "site:click-effect", clickDuration: "site:click-duration", logo: "site:logo-motion" };
 
 /** Logo-Animation des Besuchers (JSON); ohne Eintrag gilt der Standard. */
 function readLogo() {
@@ -51,14 +51,8 @@ const motion = {};
 function loadMotion() {
   motion.clickEffect = normalizeClickEffect(read(KEYS.clickEffect, "zoom"));
   motion.clickDuration = normalizeClickDuration(Number(read(KEYS.clickDuration, "450")));
-  motion.projectorDust = read(KEYS.dust, "on") !== "off";
 }
 
-/** Lichtkegel mit Staub im Kopf der Kinothek an? (Ansicht → Bewegung) */
-export function projectorDustEnabled() {
-  if (motion.projectorDust === undefined) loadMotion();
-  return motion.projectorDust;
-}
 
 /** Dialog „Ansicht". Der Vorschau-Knopf erscheint nur auf der Hauptseite (mit Vorhang). */
 function openViewSettings() {
@@ -97,10 +91,6 @@ function openViewSettings() {
           </label>`).join("")}
       </fieldset>
       <p class="meta">Beim Wechsel zwischen den Seiten. Cover fliegen beim Öffnen eines Titels direkt zur Detailseite. Gilt nur in diesem Browser.</p>
-      <label class="check-row">
-        <input type="checkbox" id="projector-dust-check" ${motion.projectorDust ? "checked" : ""}>
-        Lichtkegel mit Staub im Kopf der Kinothek
-      </label>
       ${logoMotionSettingsHtml(readLogo())}
     </section>
     <section class="form-section" aria-labelledby="view-keys">
@@ -127,12 +117,6 @@ function openViewSettings() {
     if (what !== "preview") write(KEYS.logo, JSON.stringify(motion));
     setLogoMotion(motion, { preview });
   });
-  $("#projector-dust-check").onchange = event => {
-    motion.projectorDust = event.target.checked;
-    write(KEYS.dust, motion.projectorDust ? "on" : "off");
-    window.dispatchEvent(new CustomEvent("site:projector-dust"));
-    showToast(motion.projectorDust ? "Lichtkegel eingeschaltet." : "Lichtkegel ausgeschaltet.", "success");
-  };
   for (const radio of document.querySelectorAll('.modal input[name="click-duration"]')) {
     radio.onchange = () => {
       motion.clickDuration = Number(radio.value);

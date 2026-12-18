@@ -22,7 +22,6 @@
   .nav { order: 3; width: 100%; margin: 0; overflow-x: auto; }
   .appbar-actions { margin-left: auto; }
   .shell { padding: var(--s-5) var(--s-4) var(--s-7); }
-  .projector-dust { --dust-bleed: var(--s-4); }
   .movie-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--s-4) var(--s-3); }
   .bookmark-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
   .form-grid { grid-template-columns: 1fr; }

@@ -1,5 +1,13 @@
 # Änderungen
 
+## 1.30.0 – Ohne Lichtkegel (Dashboard 2.58.0)
+- Der Lichtkegel mit Staub im Saalschild ist entfernt, ebenso sein Schalter
+  unter „Ansicht“.
+- Wegweiser am Handy: die Karten „Kinothek“ und „Ansicht“ umbrechen nicht mehr.
+- Nur im Dashboard: Kino-Noir und Hell/Dunkel entfernt, Foyer auch im
+  schmalen Fenster, Design-Register für künftige Designs; der Code kommt über
+  die gemeinsamen Dateien mit.
+
 ## 1.29.0 – Im Foyer-Stil (Dashboard 2.57.0)
 - **Neues Aussehen:** Die Website trägt jetzt das Design „Foyer“ aus dem
   Dashboard statt Kino-Noir – Ortsschild oben („Saal 1 · Meine Kinothek“),

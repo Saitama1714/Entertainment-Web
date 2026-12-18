@@ -1,9 +1,8 @@
 import { $, emptyState } from "../utils/dom.js";
-import { initSiteShell, projectorDustEnabled } from "./site-shell.js";
+import { initSiteShell } from "./site-shell.js";
 import { openGate, releaseGate } from "./site-gate.js";
 import { standLabel } from "./site-data.js";
 import { SITE_TITLE } from "./site-constants.js";
-import { initProjectorDust, setProjectorDust } from "../ui/projector-dust.js";
 import { releaseCurtain } from "../ui/curtain.js";
 import { renderQuoteOfDay } from "../ui/quote-of-day.js";
 
@@ -22,16 +21,13 @@ export function startSitePage({ title = SITE_TITLE } = {}) {
 }
 
 /**
- * Sammlung (index.html) nach dem Laden der Daten: Filmzitat, Lichtkegel,
+ * Sammlung (index.html) nach dem Laden der Daten: Filmzitat,
  * Einlass mit Passwort (der wartende Vorhang öffnet sich danach)
  * und „Stand: …".
  * @param {object} state - aus js/site/site-data.js.
  */
 export function startSiteCollection(state) {
   renderQuoteOfDay();
-  // Lichtkegel: im Foyer hinter dem Saalschild (entsteht beim ersten Zeichnen der Sammlung)
-  requestAnimationFrame(() => initProjectorDust($("#foyer-saal") || $(".page-head"), { enabled: projectorDustEnabled() }));
-  window.addEventListener("site:projector-dust", () => setProjectorDust(projectorDustEnabled()));
   if (openGate(state.access, { onUnlock: releaseCurtain })) releaseCurtain();
   const stand = $("#collection-stand");
   if (stand) stand.textContent = standLabel(state);

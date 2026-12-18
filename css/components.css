@@ -151,7 +151,6 @@
   min-width: 0; padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: var(--r-control);
   background: var(--surface-sunken); color: var(--text); font: inherit; font-size: .88rem; color-scheme: dark;
 }
-:root[data-theme="light"] .occasion-bday input, :root[data-theme="light"] .occasion-bday select, :root[data-theme="light"] #oscar-date { color-scheme: light; }
 .occasion-bday input:focus-visible, .occasion-bday select:focus-visible, #oscar-date:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 #bday-add { justify-self: start; margin-top: 6px; }
 @media (max-width: 680px) { .occasion-bday { grid-template-columns: 1fr 1fr; } }

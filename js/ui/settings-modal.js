@@ -29,47 +29,33 @@ import { BOOKMARK_SORT_OPTIONS } from "../logic/bookmark-groups-logic.js";
 import { SHOWCASE_TAKT_OPTIONS, DEFAULT_SHOWCASE_TAKT } from "../logic/showcase-logic.js";
 import { setLogoMotion } from "./brand-medallion.js";
 import { applyTheme } from "./app-shell.js";
-import { readDesign, FOYER_MIN_WIDTH } from "../logic/foyer-logic.js";
+import { readDesign, DESIGNS, DEFAULT_DESIGN } from "../logic/foyer-logic.js";
 import { OCCASIONS, BIRTHDAY_LEADS, HIJRI_OFFSETS, readOccasions, nextDates } from "../logic/occasions-logic.js";
 import { previewOccasion, refreshOccasion } from "./occasions.js";
 
 /** Ist gerade das Foyer zu sehen (gewählt und Fenster breit genug)? Dann gibt es kein Hell/Dunkel. */
-const foyerShown = state => readDesign(state.design) === "foyer" && window.innerWidth >= FOYER_MIN_WIDTH;
-
-/** Hell/Dunkel im Foyer ausgrauen, mit Hinweis (Nutzerwunsch 08.11.2026). */
-function syncThemeField(state) {
-  const shown = foyerShown(state);
-  const select = $("#settings-theme-select");
-  if (select) select.disabled = shown;
-  const note = $("#settings-theme-note");
-  if (note) note.hidden = !shown;
-}
-
-/** Auswahl „Design": Kino-Noir oder Foyer (2.41), mit kleinem Vorschaubild. */
+/**
+ * Auswahl „Design" aus dem Register (DESIGNS in js/logic/foyer-logic.js).
+ * Seit 2.58 gibt es nur das Foyer (Kino-Noir und Hell/Dunkel entfernt) - die
+ * Auswahl erscheint erst wieder, sobald ein zweites Design dazukommt
+ * (geplant: z. B. „Cozy Home Office"). Neue Designs brauchen hier nur einen
+ * Vorschau-Stil `.design-preview.is-<id>` in css/components.css.
+ */
 function designPickerHtml(state) {
+  if (DESIGNS.length < 2) return "";
   const design = readDesign(state.design);
-  const option = (value, name, desc) => `
+  const option = ({ id, label, desc = "" }) => `
         <label class="design-option">
-          <input type="radio" name="design" value="${value}" ${design === value ? "checked" : ""}>
-          <span class="design-preview is-${value}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          <span class="design-name">${name}</span>
-          <span class="design-desc">${desc}</span>
+          <input type="radio" name="design" value="${id}" ${design === id ? "checked" : ""}>
+          <span class="design-preview is-${id}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="design-name">${escapeHtml(label)}</span>
+          <span class="design-desc">${escapeHtml(desc)}</span>
         </label>`;
-  return `
-      ${row({ label: "Design", help: `Am Handy und in schmalen Fenstern (unter ${FOYER_MIN_WIDTH} px) erscheint immer Kino-Noir; wer dort die Desktop-Ansicht wählt, sieht das Foyer.`, wide: true, control: `
+  return row({ label: "Design", wide: true, control: `
         <fieldset class="design-picker">
           <legend class="visually-hidden">Design</legend>
-          <div class="design-options">
-            ${option("noir", "Kino-Noir", "Klassisch: Kopfleiste und Reiter")}
-            ${option("foyer", "Foyer", "Verspielt: Spule, Programmtafel, Säle")}
-          </div>
-        </fieldset>` })}
-      ${row({ id: "settings-theme-field", label: "Hell oder dunkel", labelFor: "settings-theme-select",
-        help: `Gilt für Kino-Noir. <span class="field-note" id="settings-theme-note" ${foyerShown(state) ? "" : "hidden"}>Das Foyer ist immer dunkel – Hell oder Dunkel gilt nur für Kino-Noir (z. B. am Handy).</span>`,
-        control: `<select id="settings-theme-select" ${foyerShown(state) ? "disabled" : ""} aria-describedby="settings-theme-note">
-          ${[["dark", "Dunkel"], ["light", "Hell"], ["system", "Wie das System"]].map(([value, label]) =>
-            `<option value="${value}" ${state.theme === value ? "selected" : ""}>${label}</option>`).join("")}
-        </select>` })}`;
+          <div class="design-options">${DESIGNS.map(option).join("")}</div>
+        </fieldset>` });
 }
 
 /*
@@ -365,9 +351,7 @@ export function openSettingsModal(state, onImported, tools = null) {
   const clickOff = normalizeClickEffect(state.clickEffect) === "off";
   openModal("Einstellungen", `
     ${page("look", "Aussehen", "Wie das Dashboard aussieht.", `
-      ${group("Design", `
-        ${designPickerHtml(state)}
-        ${row({ label: "Lichtkegel mit Staub", labelFor: "projector-dust-check", help: "Im Kopf der Übersicht.", control: toggle("projector-dust-check", state.projectorDust !== false, "Lichtkegel mit Staub") })}`)}
+      ${DESIGNS.length > 1 ? group("Design", designPickerHtml(state)) : ""}
       ${occasionsHtml(state, onHome)}`)}
 
     ${page("start", "Start & Foyer", "Was beim Öffnen eines neuen Tabs passiert.", `
@@ -490,7 +474,7 @@ export function openSettingsModal(state, onImported, tools = null) {
 
   // Standardwerte für Punkt und „Zurücksetzen“
   const defaults = [
-    ['input[name="design"]', "noir"], ["#settings-theme-select", "dark"], ["#projector-dust-check", true],
+    ['input[name="design"]', DEFAULT_DESIGN],
     ["#intro-mode-select", "hourly"], ["#build-style-select", DEFAULT_BUILD_STYLE], ["#build-intro-select", DEFAULT_BUILD_INTRO],
     ["#showcase-takt-select", DEFAULT_SHOWCASE_TAKT], ['input[name="click-effect"]', "zoom"], ['input[name="click-duration"]', "450"],
     ["#logo-mode-select", LOGO_DEFAULTS.mode], ['input[name="logo-effect"]', LOGO_DEFAULTS.effects], ['input[name="logo-tempo"]', LOGO_DEFAULTS.tempo],
@@ -535,22 +519,15 @@ export function openSettingsModal(state, onImported, tools = null) {
     showCastFetch();
   };
 
-  // Design (Kino-Noir/Foyer) und Hell/Dunkel - gelten sofort
+  // Design (erst ab zwei Designs sichtbar) - gilt sofort
   for (const radio of document.querySelectorAll('.modal input[name="design"]')) {
     radio.onchange = async () => {
       state.design = readDesign(radio.value);
       await saveDashboardData({ design: state.design });
-      applyTheme(state); // setzt data-skin, das Foyer baut auf bzw. ab
-      syncThemeField(state);
-      const narrow = state.design === "foyer" && window.innerWidth < FOYER_MIN_WIDTH;
-      notify(narrow ? "Foyer gewählt – erscheint in breiten Fenstern." : state.design === "foyer" ? "Willkommen im Foyer." : "Zurück in Kino-Noir.", "success");
+      applyTheme(state); // setzt data-skin
+      notify(`Design „${DESIGNS.find(design => design.id === state.design).label}" gewählt.`, "success");
     };
   }
-  $("#settings-theme-select").onchange = async event => {
-    state.theme = event.target.value;
-    await saveDashboardData({ theme: state.theme });
-    applyTheme(state);
-  };
 
   $("#showcase-takt-select").onchange = async event => {
     state.showcaseTakt = event.target.value;
@@ -606,12 +583,6 @@ export function openSettingsModal(state, onImported, tools = null) {
     notify("Gespeichert.", "success");
   };
 
-  $("#projector-dust-check").onchange = async event => {
-    state.projectorDust = event.target.checked;
-    await saveDashboardData({ projectorDust: state.projectorDust });
-    window.dispatchEvent(new CustomEvent("dashboard:projector-dust"));
-    notify(state.projectorDust ? "Lichtkegel eingeschaltet." : "Lichtkegel ausgeschaltet.", "success");
-  };
   for (const radio of document.querySelectorAll('.modal input[name="click-duration"]')) {
     radio.onchange = async () => {
       state.clickDuration = Number(radio.value);

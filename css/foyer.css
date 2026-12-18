@@ -440,7 +440,7 @@
   position: relative; display: flex; flex-direction: column; align-items: stretch;
   padding: 196px max(20px, env(safe-area-inset-right, 0px)) 32px max(20px, env(safe-area-inset-left, 0px));
 }
-.foyer-spool.is-sheet .foyer-spool-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 26px; }
+.foyer-spool.is-sheet .foyer-spool-inner { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 26px; }
 .foyer-spool.is-sheet .foyer-spool-item {
   position: relative; margin: 0; transform: translateY(10px); white-space: normal;
 }
@@ -450,7 +450,9 @@
   background: linear-gradient(180deg, #2a1d1a, #160f0d); border: 1px solid rgb(201 164 92 / .4);
 }
 .foyer-spool.is-sheet .foyer-spool-item.is-inner.is-current { border-color: var(--brass); box-shadow: 0 0 18px rgb(227 194 122 / .18); }
-.foyer-spool.is-sheet .foyer-spool-item.is-inner .foyer-spool-name { font-size: .92rem; }
+.foyer-spool.is-sheet .foyer-spool-item.is-inner { min-width: 0; }
+.foyer-spool.is-sheet .foyer-spool-item.is-inner .foyer-spool-name { font-size: .76rem; letter-spacing: .08em; }
+.foyer-spool.is-sheet .foyer-spool-item.is-inner .foyer-spool-sub { overflow-wrap: anywhere; }
 .foyer-spool.is-sheet .foyer-spool-caption { position: relative; padding: 0 0 8px 2px; }
 .foyer-spool.is-sheet .foyer-spool-item.is-outer {
   min-height: 52px; padding: 6px 4px; border-radius: 0; border-bottom: 1px solid rgb(201 164 92 / .14);
@@ -497,6 +499,25 @@
   .foyer-saal-nav .foyer-pill { justify-content: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   :root[data-skin="foyer"] .search-row .search { font-size: 1.4rem; }
 
+  /* Lesezeichen: Zähler „n / 32" in eigener Zeile, damit der Text Platz hat */
+  .foyer-saal-count { flex: 1 1 100%; flex-direction: row; align-items: baseline; justify-content: flex-start; gap: var(--s-3); }
+  .foyer-saal-count-value { font-size: 2.2rem; }
+  .foyer-saal-count-value small { font-size: 1.2rem; }
+
+  /* Übersicht: Programmtafel und Uhr schmaler gerahmt */
+  .foyer-stage { gap: var(--s-5); margin-bottom: var(--s-6); }
+  .foyer-board { padding: 22px 14px; }
+  .foyer-board-face { --board-size: 1.35rem; padding: 16px 16px 18px; background-position: 0 16px; }
+  .foyer-board-actions { margin: var(--s-4) 0 var(--s-1); }
+  .foyer-card { padding: 20px 20px; }
+  .foyer-clock .clock-time { font-size: 3.6rem; }
+
+  /* Vorführraum (Einstellungen): Sprungleiste als Zeile oben wie in css/responsive.css */
+  .modal--foyer .modal-content { display: block; }
+  .modal--foyer .modal-header h2 { font-size: 1.6rem; }
+  .foyer-settings-nav { position: sticky; top: calc(-1 * var(--s-5)); flex-direction: row; gap: var(--s-1); }
+  .foyer-settings-jump { width: auto; flex: none; white-space: nowrap; padding: 8px 12px; }
+
   /* Detailseite: Titel und Messingrahmen kleiner */
   :root[data-skin="foyer"] .detail-layout { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
   :root[data-skin="foyer"] .page-head:has(+ .detail-layout) h1 { font-size: clamp(2.4rem, 11vw, 3.4rem); }
@@ -504,6 +525,3 @@
   :root[data-skin="foyer"] .details-grid { padding: 20px 18px; }
 }
 
-/* Website: Lichtkegel mit Staub im Saalschild (Ansicht → Bewegung) */
-.foyer-saal.has-projector-dust { isolation: isolate; overflow: hidden; }
-.foyer-saal > .projector-dust { --dust-bleed: 0px; top: 0; height: 100%; border-radius: inherit; opacity: .8; }

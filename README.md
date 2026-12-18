@@ -72,8 +72,7 @@ Website mit dem Dashboard gleichziehen soll. Von Hand gepflegt werden hier nur
   rechts mit den Sälen.
 - **Ansicht** (im Wegweiser): Kinovorhang („Lebendiger Stoff") bei jedem
   Besuch / einmal am Tag / nie, Vorschau, Kachel-Zoom beim Klick (an/aus,
-  Tempo), Logo-Animation (wann, welche Bewegungen, Tempo), Lichtkegel,
-  Tastenkürzel. Gilt nur im Browser des jeweiligen Besuchers.
+  Tempo), Logo-Animation (wann, welche Bewegungen, Tempo), Tastenkürzel. Gilt nur im Browser des jeweiligen Besuchers.
 - Fehlt eine wahlweise Angabe in der Datendatei (z. B. Gesehen-Status),
   verschwinden die passenden Filter, Sortierungen und Zahlen automatisch.
 

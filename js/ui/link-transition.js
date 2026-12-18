@@ -55,6 +55,24 @@ const HANDOFF_KEY = "cover-flight";
  * Der Schleier blendet beim Flug ein; was die Detailseite beim ersten
  * Zeichnen zeigt (js/cover-flight.js), sieht genauso aus.
  */
+/**
+ * Höhe der Kopfleiste, wie die Detailseite sie beim Öffnen hat: Dort steht
+ * man oben, die Leiste ist also nie verkleinert (.appbar--compact). Ist sie
+ * hier gerade verkleinert, kurz ohne Übergang messen - sonst landete das
+ * Cover im Foyer ein paar Pixel zu hoch.
+ */
+function fullAppbarHeight(appbar) {
+  if (!appbar) return 0;
+  if (!appbar.classList.contains("appbar--compact")) return appbar.offsetHeight;
+  appbar.classList.add("appbar--instant");
+  appbar.classList.remove("appbar--compact");
+  const height = appbar.offsetHeight;
+  appbar.classList.add("appbar--compact");
+  void appbar.offsetHeight;
+  appbar.classList.remove("appbar--instant");
+  return height;
+}
+
 function buildStage(veil, title, src, amb) {
   const appbar = document.querySelector(".appbar");
   if (amb) {
@@ -66,7 +84,7 @@ function buildStage(veil, title, src, amb) {
     <div class="detail-layout"><div class="detail-cover"><div class="movie-card-cover"></div></div><div class="detail-main"></div></div></main></div>`;
   if (src) veil.querySelector(".detail-backdrop img").src = src;
   const stage = veil.querySelector(".cover-flight-stage");
-  stage.style.top = `${appbar?.offsetHeight || 0}px`;
+  stage.style.top = `${fullAppbarHeight(appbar)}px`;
   stage.querySelector("h1").textContent = title || "";
   return stage;
 }

@@ -7,58 +7,36 @@ import { initAutoBackup } from "./auto-backup.js";
 import { normalizeMovies } from "../collection.js";
 import { initFoyer } from "./foyer.js";
 import { initImageFade } from "./image-fade.js";
-import { foyerActive, FOYER_MIN_WIDTH } from "../logic/foyer-logic.js";
+import { designSkin } from "../logic/foyer-logic.js";
 
 /*
- * Gemeinsame Kopfleiste aller Seiten: Logo-Medaillon, Design-Auswahl
- * (Hell/Dunkel/System), Einstellungen-Knopf und Zurück-Knopf. Schaltet außerdem die
+ * Gemeinsame Kopfleiste aller Seiten: Logo-Medaillon, Einstellungen-Knopf
+ * und Zurück-Knopf (im Foyer über den Wegweiser). Schaltet außerdem die
  * Klick-Animationen für Links ein (js/ui/link-transition.js) - so hat jede
  * Seite sie, ohne sie einzeln einzubinden.
  */
 
-const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
-const wideQuery = window.matchMedia(`(min-width: ${FOYER_MIN_WIDTH}px)`);
-let themedState = null;
-
 /**
- * Design „Foyer" oder Kino-Noir (Einstellung `design`, 2.41): setzt
- * <html data-skin="foyer">, wenn das Foyer gewählt ist und das Fenster breit
- * genug ist (am Handy immer Kino-Noir), und meldet den Wechsel
- * (Ereignis „dashboard:skin", js/ui/foyer.js baut auf bzw. ab).
- * Das Foyer ist immer dunkel.
+ * Design aus dem Register (js/logic/foyer-logic.js, DESIGNS): setzt
+ * <html data-skin> und meldet einen Wechsel (Ereignis „dashboard:skin",
+ * js/ui/foyer.js baut auf bzw. ab). Seit 2.58 gibt es nur das Foyer - immer
+ * dunkel, in jeder Fensterbreite; Kino-Noir und Hell/Dunkel sind entfernt.
  */
 export function applyDesign(state) {
   const root = document.documentElement;
-  const foyer = foyerActive(state.design, window.innerWidth);
-  const before = root.dataset.skin === "foyer";
-  if (foyer) root.dataset.skin = "foyer"; else delete root.dataset.skin;
-  if (foyer !== before) window.dispatchEvent(new CustomEvent("dashboard:skin", { detail: { foyer } }));
-  return foyer;
+  const skin = designSkin(state.design);
+  const before = root.dataset.skin;
+  root.dataset.skin = skin;
+  root.dataset.theme = "dark";
+  if (skin !== before) window.dispatchEvent(new CustomEvent("dashboard:skin", { detail: { foyer: skin === "foyer", skin } }));
+  return skin === "foyer";
 }
 
-/**
- * Setzt das gespeicherte Design auf das Dokument und synchronisiert die Auswahl.
- * "System" wird hier in hell/dunkel aufgelöst - das CSS kennt nur diese zwei
- * Werte. Gespeichert bleibt "system", die Auswahl zeigt weiterhin "System".
- */
+/** Design anwenden und den Spiegel für den nächsten Seitenstart (js/boot.js) aktuell halten. */
 export function applyTheme(state) {
-  themedState = state;
-  const foyer = applyDesign(state);
-  const resolved = foyer ? "dark" : state.theme === "system" ? (darkQuery.matches ? "dark" : "light") : state.theme;
-  document.documentElement.dataset.theme = resolved;
-  syncBootMirror(state); // damit der nächste Seitenstart gleich im richtigen Design beginnt
-  const select = $("#theme-select");
-  if (select) select.value = state.theme;
+  applyDesign(state);
+  syncBootMirror(state);
 }
-
-// Stellt Windows/macOS während des Betriebs um, zieht "System" sofort mit.
-darkQuery.addEventListener("change", () => {
-  if (themedState?.theme === "system") applyTheme(themedState);
-});
-// Fenster schmal/breit: Foyer bzw. Kino-Noir (Handy-Grenze)
-wideQuery.addEventListener("change", () => {
-  if (themedState) applyTheme(themedState);
-});
 
 /**
  * Verdrahtet die Kopfleiste, die auf allen Seiten identisch ist:
@@ -76,15 +54,6 @@ export function initAppShell(state, hooks = {}) {
   initBrandMedallion({ motion: state.logoMotion }); // Logo-Animation nach den Einstellungen
   initLinkTransitions(state);
   initAutoBackup(state); // Sicherung nach Import/Änderungen (Einstellungen → Daten)
-
-  const select = $("#theme-select");
-  if (select) {
-    select.addEventListener("change", async event => {
-      state.theme = event.target.value;
-      await saveDashboardData({ theme: state.theme });
-      applyTheme(state);
-    });
-  }
 
   const settingsButton = $("#settings-button");
   if (settingsButton) {

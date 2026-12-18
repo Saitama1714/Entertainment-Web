@@ -14,8 +14,7 @@ import { loadSiteState, saveSiteData } from "./site/site-data.js";
 
 /** Alle gespeicherten Werte mit ihren Standardwerten. Neue Einstellungen hier ergänzen. */
 const DEFAULTS = {
-  theme: "dark",                 // "dark" (Standard) | "light" | "system"
-  design: "noir",                // Design: "noir" (Kino-Noir, Standard) | "foyer" (js/logic/foyer-logic.js; am Handy immer Kino-Noir)
+  design: "foyer",               // Design aus dem Register in js/logic/foyer-logic.js (DESIGNS); seit 2.58 nur „Foyer", Kino-Noir und Hell/Dunkel entfernt
   pinnedBookmarkIds: [],         // IDs der angehefteten Chrome-Lesezeichen (Reihenfolge = Anzeige)
   movies: [],                    // Einträge unter Entertainment (Aufbau: collection.js/newMovie)
   omdbApiKey: "",
@@ -27,7 +26,6 @@ const DEFAULTS = {
   introMode: "hourly",           // Kinovorhang: "always" | "hourly" | "every2h" | "daily" | "off"
   clickEffect: "zoom",           // Klick-Animation für Links: "zoom" | "off"
   clickDuration: 450,            // Dauer der Klick-Animation in ms: 250 | 450 | 800
-  projectorDust: true,           // Lichtkegel mit Staub im Kopf der Übersicht (js/ui/projector-dust.js)
   universeIntro: "hourly",       // Urknall im Filmuniversum: "session" | "always" | "hourly" | "every2h" | "daily" | "off" (js/logic/universe-logic.js)
   buildIntro: "hourly",          // Aufbau der Übersicht beim Öffnen: Werte wie universeIntro (js/logic/page-build-logic.js)
   buildStyle: "light",           // … Stil: "light" | "beam" | "film" | "beam-light" | "film-neon"
@@ -96,16 +94,15 @@ export async function loadState() {
 
 /**
  * Hält die synchrone Kopie für js/boot.js aktuell (Design, wann der
- * Vorhang und der Aufbau der Übersicht spielen). Aufrufen, wenn sich theme oder introMode ändern.
+ * Vorhang und der Aufbau der Übersicht spielen). Aufrufen, wenn sich design oder introMode ändern.
  * Nie ein Fehler nach außen: ohne Kopie startet die Seite einfach mit den
  * Standardwerten.
- * @param {{theme: string, introMode: string}} state
+ * @param {{design: string, introMode: string}} state
  */
 export function syncBootMirror(state) {
   try {
-    localStorage.setItem("dashboard:theme", state.theme || "dark");
     localStorage.setItem("dashboard:intro-mode", state.introMode || "hourly");
-    localStorage.setItem("dashboard:design", state.design || "noir");
+    localStorage.setItem("dashboard:design", state.design || "foyer");
     localStorage.setItem("dashboard:click-effect", state.clickEffect || "zoom"); // Seitenwechsel (js/boot.js)
     localStorage.setItem("dashboard:build-intro", state.buildIntro || "hourly"); // Aufbau der Übersicht (js/boot.js)
     localStorage.setItem("dashboard:build-style", state.buildStyle || "light");

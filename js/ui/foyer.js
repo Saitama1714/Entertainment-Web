@@ -116,7 +116,6 @@ function renderMoviesSign() {
   sign.className = `foyer-saal${room.compact ? " is-compact" : ""}`;
   sign.setAttribute("aria-label", `Saal ${HALL}: ${room.name}`);
   const stand = SITE ? $("#collection-stand")?.textContent.trim() : ""; // Website: „Stand: …" der Daten (Seitenkopf ist im Foyer aus)
-  const dust = sign.querySelector(":scope > canvas.projector-dust"); // Website: Lichtkegel überlebt das Neuzeichnen
   sign.innerHTML = `${bulbs}
     <span class="foyer-saal-number" aria-hidden="true">${HALL}</span>
     <div class="foyer-saal-text${titles ? " has-ticket" : ""}">
@@ -128,7 +127,6 @@ function renderMoviesSign() {
       <button type="button" class="foyer-pill" data-foyer-tab="${room.prev.tab}"><span aria-hidden="true">‹</span> ${escapeHtml(room.prev.name)}</button>
       <button type="button" class="foyer-pill" data-foyer-tab="${room.next.tab}">${escapeHtml(room.next.name)} <span aria-hidden="true">›</span></button>
     </nav>`;
-  if (dust) sign.prepend(dust);
   if (titles) countTicketOnce();
 }
 

@@ -1,9 +1,10 @@
 import { $, $$, escapeHtml, reducedMotion } from "../utils/dom.js";
-import { SITE } from "../utils/host.js";
+import { SITE, has } from "../utils/host.js";
+import { feature } from "../utils/features.js";
 import { LOGO_SVG } from "./logo-svg.js";
 import { readLogoMotion, logoTempoFactor } from "../logic/logo-motion-logic.js";
 import {
-  spoolItems, spoolLayout, SPOOL, saalInfo, SAAL_ROOMS,
+  spoolItems, spoolLayout, SPOOL, saalInfo, SAAL_ROOMS, FOYER_MIN_WIDTH,
   programmPicks, boardLines, kasse, openWatchable,
 } from "../logic/foyer-logic.js";
 import { CONFIG } from "../utils/constants.js";
@@ -41,6 +42,7 @@ let returnFocus = null;
 /** Welche Seite ist das? */
 function detectPage() {
   const path = location.pathname;
+  if (SITE) return /\/movie\.html$/.test(path) ? "detail" : /\/werkzeug\.html$/.test(path) ? "tool" : "movies"; // Website: flach, Kinothek = Startseite
   if (/\/views\/bookmarks\.html$/.test(path)) return "bookmarks";
   if (/\/views\/movies\.html$/.test(path)) return "movies";
   if (/\/views\/movie\.html$/.test(path)) return "detail";
@@ -54,12 +56,17 @@ const greeting = (hour = new Date().getHours()) => (hour < 11 ? "Guten Morgen" :
 
 /* ---- Ortsschild in der Kopfleiste ----------------------------------------- */
 
+/** Saal-Nummer: im Dashboard ist Lesezeichen Saal 1, auf der Website gibt es nur die Kinothek. */
+const HALL = SITE ? 1 : 2;
+const hallName = SITE ? "Meine Kinothek" : "Entertainment";
+
 function whereLabel() {
   if (page === "home") return { eyebrow: "Foyer", title: greeting() };
   if (page === "bookmarks") return { eyebrow: "Saal 1", title: "Lesezeichen" };
-  if (page === "detail") return { eyebrow: "Saal 2 · Titel", title: "Die Vorstellung" };
+  if (page === "detail") return { eyebrow: `Saal ${HALL} · Titel`, title: "Die Vorstellung" };
+  if (page === "tool") return { eyebrow: "Vorführraum", title: "Daten vorbereiten" }; // Website: Werkzeug
   const room = saalInfo(currentTab, availableTabs());
-  return { eyebrow: "Saal 2 · Entertainment", title: room.name };
+  return { eyebrow: `Saal ${HALL} · ${hallName}`, title: room.name };
 }
 
 function renderWhere() {
@@ -80,7 +87,7 @@ function renderWhere() {
       <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Zurück</button>`);
     $("#foyer-back").addEventListener("click", () => {
       if (history.length > 1) history.back();
-      else location.href = "movies.html";
+      else location.href = SITE ? "index.html" : "movies.html";
     });
   }
 }
@@ -107,17 +114,22 @@ function renderMoviesSign() {
   const room = saalInfo(currentTab, availableTabs());
   const titles = room.tab === "titles"; // Saal „Titel": Eintrittskarte statt Zahlenzeile (2.47)
   sign.className = `foyer-saal${room.compact ? " is-compact" : ""}`;
-  sign.setAttribute("aria-label", `Saal 2: ${room.name}`);
+  sign.setAttribute("aria-label", `Saal ${HALL}: ${room.name}`);
+  const stand = SITE ? $("#collection-stand")?.textContent.trim() : ""; // Website: „Stand: …" der Daten (Seitenkopf ist im Foyer aus)
+  const dust = sign.querySelector(":scope > canvas.projector-dust"); // Website: Lichtkegel überlebt das Neuzeichnen
   sign.innerHTML = `${bulbs}
-    <span class="foyer-saal-number" aria-hidden="true">2</span>
+    <span class="foyer-saal-number" aria-hidden="true">${HALL}</span>
     <div class="foyer-saal-text${titles ? " has-ticket" : ""}">
       <h2 class="foyer-saal-name">${escapeHtml(room.name)}</h2>
       ${titles ? ticketHtml() : `<p class="foyer-saal-line">${escapeHtml(room.line)}</p>`}
+      ${stand && titles ? `<p class="foyer-saal-stand">${escapeHtml(stand)}</p>` : ""}
     </div>
     <nav class="foyer-saal-nav" aria-label="Nachbarsäle">
       <button type="button" class="foyer-pill" data-foyer-tab="${room.prev.tab}"><span aria-hidden="true">‹</span> ${escapeHtml(room.prev.name)}</button>
       <button type="button" class="foyer-pill" data-foyer-tab="${room.next.tab}">${escapeHtml(room.next.name)} <span aria-hidden="true">›</span></button>
-    </nav>`;  if (titles) countTicketOnce();
+    </nav>`;
+  if (dust) sign.prepend(dust);
+  if (titles) countTicketOnce();
 }
 
 /** Saalschild auf „Lesezeichen" mit Zähler für die Schaukästen. */
@@ -220,8 +232,8 @@ function ticketHtml() {
   return `
     <div class="foyer-kasse is-mini" id="foyer-kasse" role="group" aria-label="${escapeHtml(`Kasse: ${n(count.total)} Titel, ${n(count.seen)} gesehen, ${n(count.open)} offen`)}">
       <div class="foyer-kasse-part"><span class="foyer-kasse-label">Kinothek</span><span class="foyer-kasse-value">${n(count.total)}</span><span class="foyer-kasse-note">Titel insgesamt</span></div>
-      <div class="foyer-kasse-part"><span class="foyer-kasse-label">Gesehen</span><span class="foyer-kasse-value">${n(count.seen)}</span><span class="foyer-kasse-note">${count.percent} Prozent</span></div>
-      <div class="foyer-kasse-part"><span class="foyer-kasse-label">Offen</span><span class="foyer-kasse-value">${n(count.open)}</span><span class="foyer-kasse-note">warten noch</span></div>
+      ${has("seen") ? `<div class="foyer-kasse-part"><span class="foyer-kasse-label">Gesehen</span><span class="foyer-kasse-value">${n(count.seen)}</span><span class="foyer-kasse-note">${count.percent} Prozent</span></div>
+      <div class="foyer-kasse-part"><span class="foyer-kasse-label">Offen</span><span class="foyer-kasse-value">${n(count.open)}</span><span class="foyer-kasse-note">warten noch</span></div>` : ""}
     </div>`;
 }
 
@@ -234,7 +246,7 @@ function countTicketOnce() {
   const count = kasse(state?.movies || []);
   ticket.querySelectorAll(".foyer-kasse-value").forEach((value, index) => {
     value.style.minWidth = `${value.textContent.length}ch`;
-    countUp(value, [count.total, count.seen, count.open][index]);
+    countUp(value, [count.total, count.seen, count.open][index]); // ohne „Gesehen" (Website) nur die erste
   });
 }
 
@@ -301,6 +313,8 @@ const hubLogo = (fx, tempo) => LOGO_SVG
   .replace('class="brand-logo"', `class="brand-logo foyer-hub-logo once ${fx}" style="--logo-t:${tempo}"`);
 
 const HUB = SPOOL.hub;     // Durchmesser der aufgeklappten Nabe
+const SHEET_HUB = 112;     // Handy: kleinere Nabe oben in der Mitte
+const SHEET_REEL = 150;
 
 /** Kleine Messing-Spule für den Knopf in der Kopfleiste. */
 const MINI_REEL_SVG = `<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
@@ -331,12 +345,12 @@ function renderSpoolButton() {
 /** Position einer Beschriftung; rechts verankert, wenn die Spule nach links aufgeht. */
 const place = (pos, viewportWidth) => (viewportWidth ? `right:${viewportWidth - pos.x}px` : `left:${pos.x}px`) + `;top:${pos.y}px`;
 
-function itemHtml(item, ring, pos, index, viewportWidth) {
+function itemHtml(item, ring, pos, index, viewportWidth) { // pos null: Handy-Fassung (Liste statt Bogen)
   const tag = item.action === "settings" || item.action === "tab" ? "button" : "a";
   const attrs = tag === "a" ? `href="${escapeHtml(item.href)}"` : `type="button"`;
   return `<${tag} class="foyer-spool-item is-${ring}${item.current ? " is-current" : ""}" ${attrs}
       data-action="${item.action || ""}" data-tab="${item.tab || ""}" ${item.current ? `aria-current="page"` : ""}
-      style="${place(pos, viewportWidth)};--delay:${(ring === "outer" ? 0.28 : 0.1) + index * 0.05}s">
+      style="${pos ? `${place(pos, viewportWidth)};` : ""}--delay:${(ring === "outer" ? 0.28 : 0.1) + index * 0.05}s">
       <span class="foyer-spool-dot" aria-hidden="true"></span>
       <span class="foyer-spool-label"><span class="foyer-spool-name">${escapeHtml(item.label)}</span>${item.sub ? `<span class="foyer-spool-sub">${escapeHtml(item.sub)}</span>` : ""}</span>
     </${tag}>`;
@@ -350,15 +364,18 @@ export function openSpool() {
   returnFocus = document.activeElement;
   const rect = $(".foyer-spool-button-reel", trigger).getBoundingClientRect();
   const viewport = { width: window.innerWidth, height: window.innerHeight };
-  const { inner, outer } = spoolItems({ page, tab: currentTab, base, available: page === "movies" ? availableTabs() : undefined });
+  const { inner, outer } = spoolItems({ page, tab: currentTab, base, site: SITE, available: page === "movies" ? availableTabs() : undefined });
+  // Handy (2.57, Website-Wunsch „Foyer auch am Handy"): kein Bogen, sondern Nabe oben und die Ziele als Liste darunter
+  const sheet = viewport.width < FOYER_MIN_WIDTH;
   const layout = spoolLayout({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }, viewport, { inner: inner.length, outer: outer.length, side: "right" });
   const vw = viewport.width;
-  const { center } = layout;
-  const motion = readLogoMotion(state?.logoMotion);
+  const center = sheet ? { x: vw / 2, y: 92 } : layout.center;
+  const hubSize = sheet ? SHEET_HUB : HUB;
+  const motion = readLogoMotion(hooks.logoMotion?.() ?? state?.logoMotion); // Website: Logo-Einstellung des Besuchers
   const fx = motion.effects.map(effect => `fx-${effect}`).join(" ");
 
   spool = document.createElement("div");
-  spool.className = "foyer-spool is-right";
+  spool.className = `foyer-spool ${sheet ? "is-sheet" : "is-right"}`;
   spool.setAttribute("role", "dialog");
   spool.setAttribute("aria-modal", "true");
   spool.setAttribute("aria-label", "Wegweiser – wohin möchtest du?");
@@ -371,21 +388,23 @@ export function openSpool() {
     <div class="foyer-spool-dim" data-close></div>
     <span class="foyer-spool-ring is-inner" aria-hidden="true"></span>
     <span class="foyer-spool-ring is-outer" aria-hidden="true"></span>
-    <div class="foyer-spool-reel" style="width:${layout.reel}px;height:${layout.reel}px">${REEL_SVG}</div>
-    <div class="foyer-spool-hub" style="width:${HUB}px;height:${HUB}px">${hubLogo(fx, logoTempoFactor(motion))}</div>
+    <div class="foyer-spool-reel" style="width:${sheet ? SHEET_REEL : layout.reel}px;height:${sheet ? SHEET_REEL : layout.reel}px">${REEL_SVG}</div>
+    <div class="foyer-spool-hub" style="width:${hubSize}px;height:${hubSize}px;left:${center.x - hubSize / 2}px;top:${center.y - hubSize / 2}px">${hubLogo(fx, logoTempoFactor(motion))}</div>
     <nav class="foyer-spool-nav" aria-label="Bereiche und Säle">
-      ${inner.map((item, i) => itemHtml(item, "inner", layout.inner[i], i, vw)).join("")}
-      <span class="foyer-spool-caption" style="${place({ x: layout.caption.x, y: Math.max(16, layout.caption.y) }, vw)}" aria-hidden="true">Saal 2 · Entertainment</span>
-      ${outer.map((item, i) => itemHtml(item, "outer", layout.outer[i], i, vw)).join("")}
+      ${sheet ? `<div class="foyer-spool-inner">` : ""}
+      ${inner.map((item, i) => itemHtml(item, "inner", sheet ? null : layout.inner[i], i, vw)).join("")}
+      ${sheet ? `</div>` : ""}
+      <span class="foyer-spool-caption" ${sheet ? "" : `style="${place({ x: layout.caption.x, y: Math.max(16, layout.caption.y) }, vw)}"`} aria-hidden="true">Saal ${HALL} · ${hallName}</span>
+      ${outer.map((item, i) => itemHtml(item, "outer", sheet ? null : layout.outer[i], i, vw)).join("")}
     </nav>
-    <button type="button" class="foyer-spool-close foyer-pill" data-close>Schließen
+    <button type="button" class="foyer-spool-close foyer-pill" data-close aria-label="Wegweiser schließen">Schließen
       <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>`;
   document.body.append(spool);
   document.documentElement.classList.add("foyer-spool-open");
 
   // Nabe wächst aus der kleinen Spule im Knopf (FLIP)
   const hub = $(".foyer-spool-hub", spool);
-  const fromScale = rect.width / HUB;
+  const fromScale = rect.width / hubSize;
   hub.style.setProperty("--from", `translate(${rect.left + rect.width / 2 - center.x}px, ${rect.top + rect.height / 2 - center.y}px) scale(${fromScale})`);
   trigger.setAttribute("aria-expanded", "true");
   requestAnimationFrame(() => requestAnimationFrame(() => spool?.classList.add("is-open")));
@@ -472,12 +491,12 @@ function sync() {
 }
 
 /**
- * Einmal je Seite (aus initAppShell). Website: nie.
+ * Einmal je Seite (Dashboard: aus initAppShell, Website seit 2.57: aus initSiteShell).
  * @param {object} appState
  * @param {{onSettings?: Function}} [pageHooks]
  */
 export function initFoyer(appState, pageHooks = {}) {
-  if (SITE) return;
+  if (!feature("foyer")) return;
   state = appState;
   hooks = pageHooks;
   page = detectPage();

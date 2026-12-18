@@ -41,6 +41,7 @@ import { readCastData, castStatus, creditsOf, personKey } from "../logic/cast-lo
 import { readEntertainmentView, tabFromUrl, swipeStep, SWIPE_TABS } from "../logic/view-logic.js";
 import { refreshFoyer } from "../ui/foyer.js";
 import { SITE, has } from "../utils/host.js";
+import { feature } from "../utils/features.js";
 import { startSitePage, startSiteCollection, siteLoadFailed } from "../site/site-page.js";
 import { siteSortOptions, SITE_DEFAULT_SORT } from "../site/site-logic.js";
 
@@ -120,7 +121,7 @@ function renderToolbar(searched) {
   row.hidden = state.movies.length === 0;
   if (row.hidden) return;
   $("#filter-chips").innerHTML = filterChipsHtml(state.movies, searched, filters); // Website: ohne nicht veröffentlichte Gruppen
-  if (!SITE) renderSavedFilters();
+  if (feature("savedFilters")) renderSavedFilters();
 }
 
 /*
@@ -622,7 +623,7 @@ function bindFilterChips() {
   // Ein Listener für die ganze Chip-Leiste: Chips entstehen bei jedem Render
   // neu (Zählung ändert sich), einzelne Handler wären also nutzlos.
   $("#filter-chips").addEventListener("click", event => {
-    if (!SITE && onSavedFilterClick(event)) return;
+    if (feature("savedFilters") && onSavedFilterClick(event)) return;
     const chip = event.target.closest(".filter-chip");
     if (chip) {
       const { category, value } = chip.dataset;
@@ -787,7 +788,7 @@ async function init() {
       },
     });
   }
-  if (!SITE && $("#upgrade-panel")) { // nur Dashboard: Einkaufsliste bleibt privat
+  if (feature("upgrade") && $("#upgrade-panel")) { // nur Dashboard: Einkaufsliste bleibt privat
     upgrade = initUpgrade($("#upgrade-panel"), {
       target: view.upgradeTarget,
       min: view.upgradeMin,
@@ -804,9 +805,9 @@ async function init() {
     });
     upgrade.update(state.movies);
   }
-  if (!SITE && $("#quiz-panel")) quiz = initQuizPanel($("#quiz-panel"), () => state); // nur Dashboard
-  if (!SITE && $("#puzzle-panel")) puzzle = initCoverPuzzle($("#puzzle-panel"), () => state); // nur Dashboard
-  if (!SITE && $("#album-panel")) album = initAlbum($("#album-panel"), () => state); // nur Dashboard
+  if (feature("quiz") && $("#quiz-panel")) quiz = initQuizPanel($("#quiz-panel"), () => state); // nur Dashboard
+  if (feature("puzzle") && $("#puzzle-panel")) puzzle = initCoverPuzzle($("#puzzle-panel"), () => state); // nur Dashboard
+  if (feature("album") && $("#album-panel")) album = initAlbum($("#album-panel"), () => state); // nur Dashboard
   bindEvents();
   // Werkzeuge aus den Einstellungen einer anderen Seite (?tool=…, ?import=1) landen im Reiter
   // „Titel“ - nicht im zuletzt gemerkten (sonst z. B. Filmjahr nach „Fehlende Cover laden“)

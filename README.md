@@ -67,10 +67,13 @@ Website mit dem Dashboard gleichziehen soll. Von Hand gepflegt werden hier nur
   nach Eingabe; ihr Browser merkt sich das. Nur ein Sichtschutz, siehe unten.
 - **Filmzitat des Tages** über der Kinothek. Der Kinovorhang bleibt als
   schmaler Streifen am Rand stehen, die Kinothek nutzt die volle Breite.
-- **Ansicht** (oben rechts): Kinovorhang („Lebendiger Stoff") bei jedem
+- **Design „Foyer“** wie im Dashboard (seit 1.29.0, immer dunkel, auch am
+  Handy): Ortsschild, Saalschild mit Eintrittskarte, Wegweiser-Spule oben
+  rechts mit den Sälen.
+- **Ansicht** (im Wegweiser): Kinovorhang („Lebendiger Stoff") bei jedem
   Besuch / einmal am Tag / nie, Vorschau, Kachel-Zoom beim Klick (an/aus,
-  Tempo), Logo-Animation (wann, welche Bewegungen, Tempo), Tastenkürzel. Design hell/dunkel/System. Gilt nur im
-  Browser des jeweiligen Besuchers.
+  Tempo), Logo-Animation (wann, welche Bewegungen, Tempo), Lichtkegel,
+  Tastenkürzel. Gilt nur im Browser des jeweiligen Besuchers.
 - Fehlt eine wahlweise Angabe in der Datendatei (z. B. Gesehen-Status),
   verschwinden die passenden Filter, Sortierungen und Zahlen automatisch.
 

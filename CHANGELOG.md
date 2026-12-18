@@ -1,5 +1,22 @@
 # Änderungen
 
+## 1.29.0 – Im Foyer-Stil (Dashboard 2.57.0)
+- **Neues Aussehen:** Die Website trägt jetzt das Design „Foyer“ aus dem
+  Dashboard statt Kino-Noir – Ortsschild oben („Saal 1 · Meine Kinothek“),
+  Saalschild mit Glühbirnen und Eintrittskarte (Kinothek, Gesehen, Offen)
+  samt „Stand: …“, große Suche mit Messing-Unterstrich, Filter als
+  Ticket-Knöpfe, Detailseite als „Vorstellung“ mit Messingrahmen und
+  Programmheft. Immer dunkel; die Auswahl Hell/Dunkel/System entfällt.
+- **Wegweiser** statt Reiterleiste und Knöpfen: die Spule oben rechts öffnet
+  innen „Kinothek“ und „Ansicht“ (Vorhang, Klick-Effekt, Logo, Lichtkegel),
+  außen die Säle. Nachbarsäle auch direkt im Saalschild.
+- **Am Handy** ebenfalls im Foyer: Kopfleiste in einer Zeile, kompaktes
+  Saalschild, Wegweiser als Blatt mit Liste der Säle.
+- Der Lichtkegel mit Staub liegt jetzt im Saalschild; die Werkzeug-Seite
+  hat das Ortsschild „Vorführraum“.
+- Funktionen unverändert. Nur im Dashboard bleiben: die zentrale Modulliste
+  (`js/utils/features.js` kommt als Code mit) und Kino-Noir.
+
 ## 1.28.1 – Gleichstand mit Dashboard 2.56.0
 - Gebaut aus Dashboard 2.56.0. Keine sichtbaren Änderungen: Der Adventskranz
   nur am Adventssonntag (sonst klein an der Girlande, Weihnachtsdeko bis

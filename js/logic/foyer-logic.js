@@ -58,18 +58,24 @@ export function saalInfo(tab, available = SAAL_ROOMS.map(room => room.tab)) {
  *   page: "home" | "bookmarks" | "movies" | "detail"; base: Pfad zur Wurzel ("" oder "../").
  * @returns {{inner: Array, outer: Array}} Einträge {id, label, sub, href?, action?, current}
  */
-export function spoolItems({ page, tab = "", base = "", available } = {}) {
-  const views = base ? "" : "views/";
+export function spoolItems({ page, tab = "", base = "", available, site = false } = {}) {
+  const views = base || site ? "" : "views/";
+  const movies = site ? "index.html" : `${views}movies.html`; // Website: die Kinothek ist die Startseite (flach)
   const rooms = SAAL_ROOMS.filter(room => !available || available.includes(room.tab));
-  const inner = [
-    { id: "home", label: "Foyer", sub: "Übersicht", href: `${base}index.html` },
-    { id: "bookmarks", label: "Lesezeichen", sub: "Saal 1", href: `${views}bookmarks.html` },
-    { id: "movies", label: "Entertainment", sub: "Saal 2", href: `${views}movies.html` },
-    { id: "settings", label: "Vorführraum", sub: "Einstellungen", action: "settings" },
-  ].map(item => ({ ...item, current: item.id === page || (page === "detail" && item.id === "movies") }));
+  const inner = (site
+    ? [ // Website (2.57, Nutzerwahl): innen nur „Kinothek" und „Ansicht"
+      { id: "movies", label: "Kinothek", sub: "Alle Säle", href: movies },
+      { id: "settings", label: "Ansicht", sub: "Vorhang und Bewegung", action: "settings" },
+    ]
+    : [
+      { id: "home", label: "Foyer", sub: "Übersicht", href: `${base}index.html` },
+      { id: "bookmarks", label: "Lesezeichen", sub: "Saal 1", href: `${views}bookmarks.html` },
+      { id: "movies", label: "Entertainment", sub: "Saal 2", href: movies },
+      { id: "settings", label: "Vorführraum", sub: "Einstellungen", action: "settings" },
+    ]).map(item => ({ ...item, current: item.id === page || (page === "detail" && item.id === "movies") }));
   const outer = rooms.map(room => ({
     id: `tab-${room.tab}`, label: room.name, sub: "",
-    href: `${views}movies.html?view=${room.tab}`,
+    href: `${movies}?view=${room.tab}`,
     action: page === "movies" ? "tab" : undefined,
     tab: room.tab,
     current: page === "movies" && room.tab === tab,

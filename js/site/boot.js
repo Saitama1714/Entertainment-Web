@@ -1,7 +1,7 @@
 /*
  * Nur Website: Startskript im <head> jeder Seite - läuft vor dem ersten Zeichnen.
  *
- * Setzt das Design (hell/dunkel) sofort, damit nichts aufblitzt, und
+ * Setzt das Design (Foyer, dunkel) sofort, damit nichts aufblitzt, und
  * entscheidet auf der Hauptseite (Skript-Tag mit data-intro), ob der
  * Kinovorhang spielt. <html data-curtain="fabric"> heißt: der WebGL-Vorhang
  * „Lebendiger Stoff" darf übernehmen (sonst bleibt es beim CSS-Vorhang).
@@ -17,10 +17,10 @@
   // Seiten mit Daten (Skript-Tag mit data-gate): Inhalt bleibt unsichtbar,
   // bis js/site/site-gate.js weiß, ob ein Passwort nötig ist
   if (document.currentScript && document.currentScript.hasAttribute("data-gate")) root.dataset.gate = "pending";
+  // Design „Foyer" (seit 2.57 auf der Website immer, auch am Handy; immer dunkel)
+  root.dataset.theme = "dark";
+  root.dataset.skin = "foyer";
   try {
-    const theme = localStorage.getItem("site:theme") || "dark";
-    const dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    root.dataset.theme = dark ? "dark" : "light";
 
     if (!document.currentScript || !document.currentScript.hasAttribute("data-intro")) return;
     root.dataset.curtain = "fabric";
@@ -47,6 +47,6 @@
     // danach; sonst öffnet er sich, sobald die Daten geladen sind.
     if (document.currentScript.hasAttribute("data-gate") && root.dataset.intro !== "skip") root.dataset.curtainHold = "";
   } catch {
-    // Standard: dunkel, Vorhang spielt (CSS-Vorhang, ohne data-curtain)
+    // Standard: Vorhang spielt (CSS-Vorhang, ohne data-curtain)
   }
 })();

@@ -10,9 +10,12 @@ import { initBrandMedallion, setLogoMotion } from "../ui/brand-medallion.js";
 import { logoMotionSettingsHtml, bindLogoMotionSettings } from "../ui/logo-motion-settings.js";
 import { openShortcutHelp, configureShortcutHelp } from "../ui/shortcuts.js";
 import { replayCurtain } from "../ui/curtain.js";
+import { initFoyer } from "../ui/foyer.js";
+import { feature } from "../utils/features.js";
 
 /*
- * Nur Website. Kopfleiste aller Seiten: Logo-Medaillon, Design-Auswahl und der Dialog
+ * Nur Website. Kopfleiste aller Seiten: Logo-Medaillon, Foyer (Spule mit
+ * „Kinothek" und „Ansicht", seit 2.57 statt Kino-Noir mit Hell/Dunkel) und der Dialog
  * „Ansicht" (wann der Kinovorhang spielt, Vorschau, Klick-Effekt, Lichtkegel,
  * Tastenkürzel).
  * Schaltet außerdem den Kachel-Zoom beim Klick auf Links ein
@@ -23,13 +26,12 @@ import { replayCurtain } from "../ui/curtain.js";
  * vor dem ersten Zeichnen.
  */
 
-const KEYS = { theme: "site:theme", intro: "site:intro-mode", clickEffect: "site:click-effect", clickDuration: "site:click-duration", dust: "site:projector-dust", logo: "site:logo-motion" };
+const KEYS = { intro: "site:intro-mode", clickEffect: "site:click-effect", clickDuration: "site:click-duration", dust: "site:projector-dust", logo: "site:logo-motion" };
 
 /** Logo-Animation des Besuchers (JSON); ohne Eintrag gilt der Standard. */
 function readLogo() {
   try { return JSON.parse(read(KEYS.logo, "null")); } catch { return null; }
 }
-const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
 /** Liest eine Einstellung; ohne Speicher (privates Fenster o. Ä.) gilt der Standard. */
 function read(key, fallback) {
@@ -39,12 +41,6 @@ function read(key, fallback) {
 /** Schreibt eine Einstellung; scheitert das, gilt sie eben nur bis zum Neuladen. */
 function write(key, value) {
   try { localStorage.setItem(key, value); } catch { /* nichts zu tun */ }
-}
-
-/** Setzt hell/dunkel auf das Dokument („System" folgt dem Betriebssystem). */
-function applyTheme(theme) {
-  const dark = theme === "dark" || (theme === "system" && darkQuery.matches);
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
 }
 
 /**
@@ -153,13 +149,8 @@ export function initSiteShell() {
   initLinkTransitions(motion);
   configureShortcutHelp({ list: "Kinothek", newTabNote: false });
 
-  const select = $("#theme-select");
-  if (select) {
-    select.value = read(KEYS.theme, "dark");
-    select.onchange = () => { write(KEYS.theme, select.value); applyTheme(select.value); };
-  }
-  darkQuery.addEventListener("change", () => { if (read(KEYS.theme, "dark") === "system") applyTheme("system"); });
-
   const settings = $("#view-button");
   if (settings) settings.onclick = openViewSettings;
+  // Foyer wie im Dashboard: die Spule führt zur Kinothek, ihren Sälen und zu „Ansicht"
+  if (feature("foyer")) initFoyer({ movies: [] }, { onSettings: openViewSettings, logoMotion: readLogo });
 }

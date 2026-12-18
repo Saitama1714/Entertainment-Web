@@ -29,7 +29,8 @@ export function startSitePage({ title = SITE_TITLE } = {}) {
  */
 export function startSiteCollection(state) {
   renderQuoteOfDay();
-  initProjectorDust($(".page-head"), { enabled: projectorDustEnabled() });
+  // Lichtkegel: im Foyer hinter dem Saalschild (entsteht beim ersten Zeichnen der Sammlung)
+  requestAnimationFrame(() => initProjectorDust($("#foyer-saal") || $(".page-head"), { enabled: projectorDustEnabled() }));
   window.addEventListener("site:projector-dust", () => setProjectorDust(projectorDustEnabled()));
   if (openGate(state.access, { onUnlock: releaseCurtain })) releaseCurtain();
   const stand = $("#collection-stand");

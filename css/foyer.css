@@ -425,3 +425,85 @@
 .foyer-quote .quote-of-day .quote-source { margin-top: var(--s-3); font-family: var(--foyer-caps); font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; }
 .modal--foyer .modal-content > .foyer-settings-nav + .form-section { padding-top: 0; margin-top: 0; border-top: 0; }
 .modal--foyer .form-section > h2 { font-family: var(--font-display); font-weight: 400; font-size: 1.9rem; margin-bottom: 4px; }
+
+/* Website: „Stand: …" der Daten im Saalschild „Titel" (der Seitenkopf ist im Foyer aus) */
+.foyer-saal-stand { flex-basis: 100%; margin: 0; font-size: .82rem; color: var(--text-muted); }
+
+/* ---- Handy (unter 681 px, seit 2.57 – Website: „Foyer auch am Handy") ------------ */
+
+/* Wegweiser als Blatt: Nabe oben in der Mitte, darunter „Kinothek"/„Ansicht" als Karten und die Säle als Liste */
+.foyer-spool.is-sheet { overflow-y: auto; }
+.foyer-spool.is-sheet .foyer-spool-ring { display: none; }
+.foyer-spool.is-sheet .foyer-spool-reel { opacity: 0; }
+.foyer-spool.is-sheet.is-open .foyer-spool-reel { opacity: .9; }
+.foyer-spool.is-sheet .foyer-spool-nav {
+  position: relative; display: flex; flex-direction: column; align-items: stretch;
+  padding: 196px max(20px, env(safe-area-inset-right, 0px)) 32px max(20px, env(safe-area-inset-left, 0px));
+}
+.foyer-spool.is-sheet .foyer-spool-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 26px; }
+.foyer-spool.is-sheet .foyer-spool-item {
+  position: relative; margin: 0; transform: translateY(10px); white-space: normal;
+}
+.foyer-spool.is-sheet.is-open .foyer-spool-item { transform: none; }
+.foyer-spool.is-sheet .foyer-spool-item.is-inner {
+  flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px 14px 12px; border-radius: 10px;
+  background: linear-gradient(180deg, #2a1d1a, #160f0d); border: 1px solid rgb(201 164 92 / .4);
+}
+.foyer-spool.is-sheet .foyer-spool-item.is-inner.is-current { border-color: var(--brass); box-shadow: 0 0 18px rgb(227 194 122 / .18); }
+.foyer-spool.is-sheet .foyer-spool-item.is-inner .foyer-spool-name { font-size: .92rem; }
+.foyer-spool.is-sheet .foyer-spool-caption { position: relative; padding: 0 0 8px 2px; }
+.foyer-spool.is-sheet .foyer-spool-item.is-outer {
+  min-height: 52px; padding: 6px 4px; border-radius: 0; border-bottom: 1px solid rgb(201 164 92 / .14);
+}
+.foyer-spool.is-sheet .foyer-spool-item.is-outer .foyer-spool-name { font-size: 1.7rem; }
+.foyer-spool.is-sheet .foyer-spool-dim { background: rgb(10 6 5 / .97); }
+.foyer-spool.is-sheet .foyer-spool-close { right: 14px; left: auto; top: 14px; width: 42px; height: 42px; padding: 0; justify-content: center; font-size: 0; letter-spacing: 0; }
+.foyer-spool.is-sheet .foyer-spool-close svg { width: 16px; height: 16px; }
+
+@media (max-width: 680px) {
+  /* Kopfleiste in einer Zeile: kleines Medaillon, Ortsschild, Spule ohne Schild */
+  :root[data-skin="foyer"] .appbar-inner { flex-wrap: nowrap; gap: 10px; min-height: 58px; padding-top: 10px; }
+  :root[data-skin="foyer"] .brand--medallion { width: 46px; height: 46px; flex: none; }
+  :root[data-skin="foyer"] .brand--medallion :is(img, .brand-logo) { width: 46px; height: 46px; }
+  .foyer-where { min-width: 0; }
+  .foyer-where-title { font-size: 1.3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .foyer-where .foyer-eyebrow { font-size: .58rem; letter-spacing: .2em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .foyer-spool-button { margin-left: 0; padding: 3px; flex: none; }
+  .foyer-spool-button-label { display: none; }
+  .foyer-spool-button-reel, .appbar--compact .foyer-spool-button-reel { width: 38px; height: 38px; }
+  #foyer-back { flex: none; padding: 8px 12px; }
+  :root[data-skin="foyer"] .shell { padding-top: var(--s-5); }
+
+  /* Saalschild: Nummer und Name nebeneinander, Eintrittskarte und Nachbarn darunter */
+  .foyer-saal { gap: var(--s-4); padding: 26px 18px 18px; margin-bottom: var(--s-5); align-items: center; }
+  .foyer-saal-number { width: 56px; height: 56px; font-size: 2.4rem; box-shadow: 0 0 0 2px var(--brass), 0 0 0 5px #2a1d1a, 0 0 0 6px rgb(201 164 92 / .5); }
+  .foyer-saal-text { flex: 1 1 0; }
+  .foyer-saal-text.has-ticket { gap: var(--s-3); }
+  .foyer-saal-name, .foyer-saal.is-compact .foyer-saal-name { font-size: 2.4rem; }
+  .foyer-saal.is-compact { padding: 22px 16px 16px; }
+  .foyer-saal.is-compact .foyer-saal-number { width: 44px; height: 44px; font-size: 1.9rem; }
+  /* Saal „Titel": Nummer und Name in einer Zeile, Eintrittskarte und Stand volle Breite darunter */
+  .foyer-saal-text.has-ticket { display: contents; }
+  .foyer-saal-text.has-ticket .foyer-saal-name { flex: 1 1 0; min-width: 0; }
+  .foyer-saal-text.has-ticket .foyer-kasse { flex: 1 1 100%; }
+  .foyer-kasse.is-mini { display: flex; }
+  .foyer-kasse.is-mini .foyer-kasse-part { flex: 1 1 0; min-width: 0; padding: 10px 10px 9px; }
+  .foyer-kasse.is-mini .foyer-kasse-part:first-child { padding-left: 16px; }
+  .foyer-kasse.is-mini .foyer-kasse-part:last-child { padding-right: 16px; }
+  .foyer-kasse.is-mini .foyer-kasse-value { font-size: 1.55rem; }
+  .foyer-kasse.is-mini .foyer-kasse-label { font-size: .5rem; letter-spacing: .16em; }
+  .foyer-kasse.is-mini .foyer-kasse-note { font-size: .64rem; }
+  .foyer-saal-nav { flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr; }
+  .foyer-saal-nav .foyer-pill { justify-content: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :root[data-skin="foyer"] .search-row .search { font-size: 1.4rem; }
+
+  /* Detailseite: Titel und Messingrahmen kleiner */
+  :root[data-skin="foyer"] .detail-layout { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
+  :root[data-skin="foyer"] .page-head:has(+ .detail-layout) h1 { font-size: clamp(2.4rem, 11vw, 3.4rem); }
+  :root[data-skin="foyer"] .detail-cover .movie-card-cover { margin: 18px auto; box-shadow: 0 0 0 10px #1d1412, 0 0 0 16px #b8934e, 0 0 0 17px #6e5022, 0 30px 50px rgb(0 0 0 / .7); }
+  :root[data-skin="foyer"] .details-grid { padding: 20px 18px; }
+}
+
+/* Website: Lichtkegel mit Staub im Saalschild (Ansicht → Bewegung) */
+.foyer-saal.has-projector-dust { isolation: isolate; overflow: hidden; }
+.foyer-saal > .projector-dust { --dust-bleed: 0px; top: 0; height: 100%; border-radius: inherit; opacity: .8; }
